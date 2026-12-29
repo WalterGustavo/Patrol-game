@@ -1,0 +1,10 @@
+Etapa	                Estimativa	    O que vamos construir	                                                                                Concluída quando…
+0. Definir o protótipo	2–3 dias	Controles, câmera, aparência de referência própria, medidas da estrada e objetivo da primeira missão.	
+
+1. Abrir no navegador	3–5 dias	Projeto Vite + TypeScript + Three.js, tela inicial simples, cena 3D, luz, câmera e uma estrada estática.	Um comando local abre o jogo no Chrome; a cena também passa pelo build de produção.
+2. Estrada deformável	1–2 semanas	Grade de alturas limitada à estrada; valetas e lombadas iniciais; atualização localizada da malha.	        Conseguimos deformar um ponto com uma ferramenta de teste e ver a forma mudar sem recarregar a cena.
+3. Patrola e controles	1–2 semanas	Veículo simples, câmera de acompanhamento, direção, aceleração, freio e lâmina ajustável.	                É possível dirigir até o trecho e controlar a lâmina com teclado e mouse.
+4. Empurrar e nivelar	1–2 semanas	Contato da lâmina com o solo; material deslocado em vez de apenas apagar; limite de ação à faixa da estrada.	Passar a lâmina sobre uma lombada move material para uma área baixa de forma visível e repetível.
+5. Missão e progresso	4–7 dias	        Trecho-alvo, medidor de irregularidade, indicação de áreas altas/baixas e conclusão da tarefa.	        O jogo informa se a estrada melhorou e permite terminar uma missão curta.
+6. Persistência e acabamento	1–2 semanas	Salvar o estado da estrada no navegador, interface, sons básicos, tutorial e ajustes de câmera.	        Ao voltar ao jogo, a estrada continua modificada; o jogador entende como começar.
+7. Testar e publicar	4–7 dias	     Testes em tamanhos de tela e navegadores, otimização dos trechos atualizados e publicação web.	        Outra pessoa consegue abrir um link, jogar a missão e completar o objetivo.

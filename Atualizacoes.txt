@@ -1,0 +1,100 @@
+ATUALIZACOES DO PROJETO - 28/12/2026
+====================================
+
+Projeto: Patrol Game
+Pasta: D:\Patrol-game
+Plataforma-alvo: navegador (Three.js + TypeScript + Vite)
+
+RESUMO DO TRABALHO DE HOJE
+--------------------------
+
+1. MODELO VISUAL DA MOTONIVELADORA
+- Substituido o veiculo geometrico inicial por um modelo procedural original,
+  inspirado na referencia enviada.
+- Adicionados chassi, cabine com vidros, capô, detalhes, escapamentos, volante,
+  seis rodas e conjunto visual da lamina.
+- A parte dianteira foi organizada como uma secao articulada para permitir
+  evolucao dos controles mecanicos.
+
+2. MOVIMENTACAO E CONTROLES DO VEICULO
+- Implementados aceleracao e marcha a re, direcao, freio e freio de
+  estacionamento.
+- Adicionadas tres marchas com limites de velocidade diferentes.
+- As rodas giram durante o deslocamento, as rodas dianteiras acompanham a
+  direcao e o volante responde ao comando.
+- Adicionadas articulacao dianteira e resposta simples da altura, inclinacao e
+  rolagem do chassi com base no terreno.
+
+3. CONTROLES DA LAMINA
+- Q/E: levantar e abaixar.
+- Z/C: girar horizontalmente.
+- R/F: inclinar a lamina.
+- T/G: deslocar lateralmente.
+- V/B: controlar a inclinacao de uma extremidade.
+- X: retornar a lamina a posicao padrao.
+- Os atuadores hidraulicos visuais acompanham o movimento da lamina.
+
+4. TERRENO E TRABALHO NA ESTRADA
+- A malha da estrada agora pode ser alterada durante o jogo.
+- A lamina verifica o contato com o terreno e remove material em passos
+  limitados, reduzindo irregularidades por onde a patrola passa.
+- Foi adicionada uma reserva simples de terra para redistribuicao local.
+- A lamina em contato gera resistencia adicional ao movimento do veiculo.
+- O terreno continua limitado ao trecho de estrada do prototipo; nao e uma
+  simulacao avancada de conservacao ou transporte de massa.
+
+5. EFEITOS, AUDIO E INTERFACE
+- Adicionados poeira, marcas de pneus e um efeito visual de terra junto a
+  lamina durante o trabalho.
+- Adicionados sons sintetizados de motor, sistema hidraulico e raspagem.
+  O audio e iniciado apos uma interacao do usuario com a pagina.
+- O painel mostra velocidade, marcha, freio de estacionamento, estado da
+  lamina e atividade no terreno.
+- Os controles detalhados ficam em uma secao expansivel para nao cobrir tanto
+  a cena.
+
+6. CAMERA E CONTROLES QUE FORAM PRESERVADOS
+- A camera continua em terceira pessoa, acompanhando a patrola.
+- Arrastar com o botao esquerdo orbita a camera; soltar mantem o angulo.
+- A roda do mouse controla o zoom e o duplo clique restaura a camera traseira.
+- WASD e as setas continuam disponiveis para dirigir.
+
+ARQUIVOS PRINCIPAIS
+-------------------
+- src\models\grader.ts: modelo 3D procedural e pontos de animacao do veiculo.
+- src\systems\vehicleMovement.ts: movimentacao e resposta basica ao terreno.
+- src\systems\bladeController.ts: comandos e limites da lamina.
+- src\systems\terrainSystem.ts: consulta e deformacao da estrada.
+- src\systems\vehicleEffects.ts: poeira, marcas e efeito de terra.
+- src\systems\vehicleAudio.ts: audio sintetizado do motor e da operacao.
+- src\main.ts: integracao da cena, controles, camera e interface.
+- src\style.css: apresentacao da interface.
+
+VALIDACAO
+---------
+- O comando "npm run build" foi executado com sucesso.
+- Os controles foram exercitados no navegador: marcha, movimento, re, freio,
+  estacionamento, levantar/abaixar a lamina e nivelamento do terreno.
+- A compilacao mostra apenas o aviso nao bloqueante de que o bundle JavaScript
+  minificado ultrapassa 500 KB.
+- A pre-visualizacao local usada hoje: http://127.0.0.1:5173/
+
+LIMITES E PROXIMOS PASSOS
+-------------------------
+- A fisica e uma aproximacao de prototipo; nao ha simulacao industrial de
+  suspensao, aderencia, peso ou articulacao.
+- A movimentacao de terra e simplificada e nao conserva massa com precisao.
+- O audio atual e sintetizado, nao usa gravacoes reais.
+- Ainda nao ha salvamento do terreno, outras maquinas, multiplayer ou versao
+  publicada na internet.
+- O proximo passo pode ser testar a operacao da lamina em diferentes angulos,
+  ajustar a sensacao de direcao e velocidade e refinar o nivelamento.
+
+REPOSITORIO GITHUB
+------------------
+O projeto ainda nao foi inicializado como repositorio Git local e nenhum
+repositorio remoto foi criado ou publicado hoje.
+
+E possivel preparar o projeto para o GitHub. Antes de criar/publicar um
+repositorio, definir o nome e escolher a visibilidade (privado ou publico).
+Tambem e recomendavel revisar os arquivos que serao enviados.

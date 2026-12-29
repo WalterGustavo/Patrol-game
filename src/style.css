@@ -1,0 +1,274 @@
+:root {
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  color: #f3f0e8;
+  background: #151713;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  min-width: 360px;
+  height: 100%;
+  min-height: 520px;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: #151713;
+}
+
+.game-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  z-index: 2;
+  height: 66px;
+  flex: 0 0 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  border-bottom: 1px solid #35382f;
+  background: #1c1f19;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #f5f0e3;
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: #272315;
+  background: #e8b640;
+}
+
+.build-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a6aa9a;
+  font-size: 12px;
+}
+
+.status-dot,
+.caption-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #dfb54e;
+}
+
+.game-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #8eb8bf;
+}
+
+#scene-container,
+#scene-container canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#scene-container canvas {
+  cursor: grab;
+  user-select: none;
+}
+
+#scene-container canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.mission-panel {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  width: min(320px, calc(100vw - 44px));
+  max-height: calc(100% - 44px);
+  overflow-y: auto;
+  padding: 19px;
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 12px;
+  background: rgb(27 29 24 / 91%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  backdrop-filter: blur(12px);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #ddb752;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.mission-panel h1 {
+  margin: 0;
+  color: #f7f2e7;
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.mission-copy {
+  margin: 8px 0 17px;
+  color: #b8b9ad;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #393b32;
+}
+
+.readout span {
+  color: #95988b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.readout strong {
+  color: #eee6d4;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.controls {
+  margin-top: 8px;
+  padding-top: 13px;
+  border-top: 1px solid #393b32;
+}
+
+.controls summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.controls[open] summary {
+  margin-bottom: 9px;
+}
+
+.controls > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.controls kbd {
+  min-width: 22px;
+  height: 22px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #4c4e43;
+  border-radius: 5px;
+  color: #e9e4d8;
+  background: #303229;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.controls span {
+  margin-left: 5px;
+  color: #aeb0a4;
+  font-size: 11px;
+}
+
+.camera-help {
+  margin: 13px 0 0;
+  padding-top: 11px;
+  border-top: 1px solid #393b32;
+  color: #aeb0a4;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.scene-caption {
+  position: absolute;
+  right: 18px;
+  bottom: 17px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 7px;
+  color: #e9e9dc;
+  background: rgb(27 29 24 / 78%);
+  font-size: 10px;
+  backdrop-filter: blur(8px);
+}
+
+.caption-dot {
+  background: #a9c78a;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    height: 56px;
+    flex-basis: 56px;
+    padding: 0 16px;
+  }
+
+  .build-label {
+    font-size: 10px;
+  }
+
+  .mission-panel {
+    top: 13px;
+    left: 13px;
+    width: 250px;
+    max-height: calc(100% - 26px);
+    padding: 14px;
+  }
+
+  .mission-panel h1 {
+    font-size: 18px;
+  }
+
+  .scene-caption {
+    right: 10px;
+    bottom: 10px;
+  }
+}
