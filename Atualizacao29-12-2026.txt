@@ -1,0 +1,170 @@
+RELATORIO DE IMPLEMENTACAO - 29/12/2026
+=======================================
+
+Projeto: Patrol Game
+Pasta: D:\Patrol-game
+Plataforma: navegador (Three.js, TypeScript, Vite)
+Assunto: integracao da fisica Rapier e teste temporario em terreno plano
+
+OBJETIVO DESTA ETAPA
+--------------------
+Substituir a movimentacao manual da motoniveladora por fisica Rapier e
+estabilizar primeiro o veiculo em uma superficie simples. A deformacao do
+terreno, os buracos e a resistencia da lamina ficam fora deste teste para
+reduzir as variaveis enquanto a conducao basica e validada.
+
+O QUE FOI IMPLEMENTADO
+----------------------
+1. Dependencia e inicializacao
+- Adicionada a dependencia @dimforge/rapier3d-compat, versao 0.21.0.
+- Rapier e inicializado com await RAPIER.init() antes de montar a cena.
+- Criado um mundo fisico com gravidade (0, -9.81, 0), timestep de 1/60 s e
+  oito iteracoes do solver.
+
+2. Veiculo e corpo rigido
+- O chassi agora e um RigidBody dinamico com massa adicional de 12.000 kg.
+- Centro de massa local: (0, 1.08, -0.15).
+- Inercia principal configurada como (85.000, 85.000, 18.000).
+- O colisor do chassi e uma caixa com semi-extensoes (1.18, 0.62, 4.35),
+  deslocada localmente para (0, 1.92, -0.15), sem massa adicional.
+- A malha visual principal copia a posicao e a rotacao do corpo fisico.
+- O corpo permanece ativo para que o controlador e a sincronizacao continuem
+  atualizados durante o teste.
+
+3. Controlador e seis rodas
+- Usado world.createVehicleController(chassis), com eixo vertical Y e eixo
+  dianteiro Z.
+- As posicoes das rodas sao lidas do modelo visual existente:
+  dianteiras em X +/-1.42, Z 4.12; traseiras em X +/-1.38, Z -3.52 e -4.92.
+- Cada roda usa um raycast apontado para baixo, comprimento de suspensao em
+  repouso de 0.35 m e raio calculado a partir da roda visual.
+- Direcao aplicada somente as duas rodas dianteiras.
+- Tracao aplicada as quatro rodas traseiras e freio aplicado as seis rodas.
+- Suspensao atual: rigidez 20, amortecimento de compressao 2, relaxamento 3,
+  curso maximo 0.2 m e forca maxima de 42.000 por roda.
+- Atrito longitudinal configurado em 10.5 e rigidez de atrito lateral em 2.4.
+- Angulo maximo de direcao reduz de 0.5 rad em baixa velocidade para 0.22 rad
+  em velocidade alta; a transicao e suavizada.
+- A articulacao visual dianteira interpola o angulo em vez de mudar de forma
+  brusca. As rodas visuais acompanham o curso da suspensao e a rotacao do
+  controlador, com o sinal ajustado para girarem no sentido visual correto.
+
+4. Passo de simulacao, comandos e limites
+- O delta real do quadro e acumulado; a simulacao avanca apenas em passos
+  fixos de 1/60 s. O acumulador e limitado a 0.25 s para evitar uma sequencia
+  longa de passos atrasados depois de uma pausa.
+- Em cada passo, o controlador das rodas e atualizado antes de world.step().
+- Marchas 1/2/3 usam forcas totais de 9.000, 16.000 e 24.000, com limites de
+  velocidade de 2.8, 5.5 e 8.3 m/s, respectivamente.
+- A marcha a re usa forca total de 8.000 e limite de 2.8 m/s.
+- Freio de repouso: 40; freio de servico (barra de espaco): 700; freio de
+  estacionamento (P): 1.100.
+- A resistencia da lamina pode aplicar uma forca contraria ao chassi, mas
+  esta chamada recebe zero nesta fase para isolar o movimento do veiculo.
+
+5. Cenario de teste
+- A estrada deformavel foi substituida temporariamente por uma malha plana de
+  110 x 110 m, sem estrada, buracos ou obstaculos.
+- Foi criado um corpo estatico com colisor cuboidal de semi-extensoes 55 m,
+  espessura 0.2 m e topo em Y=0, alinhado com o plano visual.
+- O veiculo comeca na origem. A deformacao do terreno nao e acionada nesta
+  configuracao.
+- Camera, modelo, painel, audio, efeitos e controles visuais da lamina foram
+  mantidos. A lamina nao altera o terreno nesta etapa.
+
+PROBLEMAS ENCONTRADOS E COMO FORAM TRATADOS
+-------------------------------------------
+1. Instabilidade no terreno irregular
+- Na tentativa de usar o terreno deformavel/heightfield junto da fisica, o
+  veiculo perdia contato com o solo e podia ganhar velocidades absurdas.
+- Para nao mascarar o problema com ajustes simultaneos em terreno e veiculo,
+  o teste foi reduzido a uma superficie plana com um unico colisor estatico.
+- O heightfield e a atualizacao de colisoes apos deformacao continuam
+  pendentes; nao foram considerados validados por esta etapa.
+
+2. Suspensao inicial instavel
+- Os primeiros valores testados (rigidez 150 e amortecimento 18/24) nao deram
+  um resultado estavel, mesmo no plano.
+- A suspensao foi reduzida para rigidez 20 e amortecimento 2/3, mantendo o
+  comprimento de repouso em 0.35 m, curso de 0.2 m e limite de forca de
+  42.000 por roda.
+- Com esses valores, o teste ficou mais controlado e deixou de apresentar a
+  antiga fuga de velocidade do cenario irregular.
+
+3. Orientacao do movimento e das rodas
+- O modelo aponta para +Z; a configuracao inicial do eixo das rodas produzia
+  uma resposta de tracao/direcao inconsistente com esse referencial.
+- O eixo das rodas foi definido como (-1, 0, 0), o eixo dianteiro do veiculo
+  como Z e o sinal da direcao foi alinhado a esse arranjo.
+- O teste de aceleracao confirmou velocidade positiva em Z com W e contato
+  detectado nas seis rodas. O sinal da rotacao visual tambem foi invertido
+  para que a banda de rodagem acompanhe o deslocamento para a frente.
+
+4. Aderencia e movimento lento
+- Com atrito longitudinal 3.2, o veiculo respondia ao acelerador, mas a
+  aceleracao observada era baixa para a forca configurada.
+- O atrito longitudinal foi aumentado para 10.5, valor usado no codigo final.
+- Nos testes curtos do navegador, W aumentou a leitura de velocidade; barra
+  de espaco reduziu a velocidade; S tambem produziu resposta. A interface
+  mostrou aproximadamente 1 km/h parado e valores de 2 a 4 km/h durante
+  aceleracoes breves.
+- O teste do freio de estacionamento confirmou a mudanca de estado visual,
+  mas a leitura ainda arredondava para cerca de 1 km/h. A parada total e a
+  aceleracao por marcha ainda precisam de medicao mais longa e refinamento.
+- Um teste de aceleracao tambem registrou deriva lateral residual. A causa
+  nao foi confirmada e nao foi ocultada com uma correcao especulativa; deve
+  ser investigada em uma proxima sessao com telemetria controlada.
+
+5. Diagnostico temporario
+- Foi usado um log de depuracao durante o teste para observar posicao,
+  velocidade, forca do motor e contato das rodas.
+- O log ajudou a confirmar a direcao de movimento e o contato das rodas.
+- O codigo de diagnostico foi removido depois dos testes; nao fica emitindo
+  mensagens repetidas no console em uso normal.
+
+VALIDACAO
+---------
+- npm run build foi executado a partir da pasta correta do projeto e terminou
+  sem erros de TypeScript ou Vite.
+- O Vite continua exibindo o aviso nao bloqueante de bundle maior que 500 KB;
+  o bundle principal medido nessa compilacao tinha aproximadamente 4.9 MB.
+- A pagina local em http://127.0.0.1:5173/ foi exercitada com repouso,
+  aceleracao, freio, estacionamento e re. Nao foram observados erros de
+  pagina no teste final.
+- Foi necessario corrigir o diretorio de execucao de uma primeira tentativa
+  de build: o terminal iniciou em D:\Dirt.Town-SteamRIP.com, que nao contem o
+  package.json do jogo. Reexecutar em D:\Patrol-game resolveu o problema; nao
+  era uma falha do codigo.
+
+ARQUIVOS PRINCIPAIS ALTERADOS NA ETAPA
+--------------------------------------
+- package.json e package-lock.json: dependencia Rapier.
+- src/main.ts: inicializacao da fisica, plano de teste e integracao.
+- src/systems/terrainPhysics.ts: colisor temporario do terreno plano.
+- src/systems/terrainSystem.ts: ajuste de coordenadas Z preservado para a
+  malha do terreno.
+- src/systems/vehicleMovement.ts: corpo rigido, controlador, rodas,
+  suspensao, direcao, tracao, freios e passo fixo.
+- Atualizacoes.txt: resumo dos parametros da etapa.
+
+ESTADO DO GIT
+-------------
+- A etapa de fisica foi registrada localmente no commit 816cd7d
+  (Adiciona fisica Rapier em terreno plano).
+- O remoto origin aponta para https://github.com/WalterGustavo/Patrol-game.git.
+- A pasta patrol-model/ estava sem rastreamento e foi deliberadamente deixada
+  fora do commit de fisica.
+- Este relatorio registra o trabalho, os limites e os resultados observados;
+  nao afirma que o heightfield, a deformacao ou a parada completa ja estejam
+  validados.
+
+PROXIMOS PASSOS SUGERIDOS
+-------------------------
+1. Investigar a deriva lateral e a rolagem residual com posicao/velocidade
+   registradas em intervalos curtos e reproduziveis.
+2. Verificar velocidades de cada marcha, direcao A/D, re e frenagem em testes
+   mais longos, inclusive com a maquina totalmente assentada.
+3. Quando a conducao no plano estiver validada, reintroduzir a estrada em
+   passos pequenos e sincronizar a deformacao da malha com o colisor.
+4. Reduzir o tamanho do bundle em uma tarefa separada, sem misturar isso com
+   a validacao da fisica.
