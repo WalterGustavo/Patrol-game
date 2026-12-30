@@ -1,11 +1,18 @@
 import './style.css'
+import * as RAPIER from '@dimforge/rapier3d-compat'
 import * as THREE from 'three'
 import { createGrader } from './models/grader'
 import { BladeController } from './systems/bladeController'
 import { TerrainSystem } from './systems/terrainSystem'
+import { TerrainPhysics } from './systems/terrainPhysics'
 import { VehicleAudio } from './systems/vehicleAudio'
 import { VehicleEffects } from './systems/vehicleEffects'
 import { VehicleMovement } from './systems/vehicleMovement'
+
+await RAPIER.init()
+const physicsWorld = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
+physicsWorld.timestep = 1 / 60
+physicsWorld.numSolverIterations = 8
 
 const app = document.querySelector<HTMLDivElement>('#app')
 
@@ -20,14 +27,14 @@ app.innerHTML = `
         <span class="brand-mark">P</span>
         <span>Patrol Game</span>
       </a>
-      <span class="build-label"><span class="status-dot"></span> Protótipo jogável · Etapa 2</span>
+      <span class="build-label"><span class="status-dot"></span> Teste de física · Terreno plano</span>
     </header>
     <section class="game-stage" aria-label="Cena do jogo">
       <div id="scene-container"></div>
       <aside class="mission-panel">
         <p class="eyebrow">OBRA 01</p>
-        <h1>Estrada de terra</h1>
-        <p class="mission-copy">Recupere a estrada: dirija, abaixe a lâmina e nivele o trecho.</p>
+        <h1>Terreno plano</h1>
+        <p class="mission-copy">Área vazia para testar a física e os controles da motoniveladora.</p>
         <div class="readout">
           <span>VELOCIDADE</span>
           <strong id="speed-readout">0 km/h</strong>
@@ -121,69 +128,22 @@ sunlight.shadow.camera.top = 45
 sunlight.shadow.camera.bottom = -45
 scene.add(sunlight)
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(110, 110),
-  new THREE.MeshStandardMaterial({ color: '#66834f', roughness: 1 }),
+const terrainGeometry = new THREE.PlaneGeometry(110, 110)
+terrainGeometry.rotateX(-Math.PI / 2)
+const terrainMesh = new THREE.Mesh(
+  terrainGeometry,
+  new THREE.MeshStandardMaterial({ color: '#876447', roughness: 1 }),
 )
-ground.rotation.x = -Math.PI / 2
-ground.position.y = -0.82
-ground.receiveShadow = true
-scene.add(ground)
+terrainMesh.receiveShadow = true
+scene.add(terrainMesh)
 
-const roadGeometry = new THREE.PlaneGeometry(14, 66, 70, 240)
-const roadPositions = roadGeometry.getAttribute('position')
-const roadPotholes = [
-  { x: -1.5, z: -18, depth: 0.28, radius: 1.1 },
-  { x: 1.7, z: -8, depth: 0.2, radius: 0.9 },
-  { x: -0.4, z: 5, depth: 0.32, radius: 1.25 },
-  { x: 2.1, z: 17, depth: 0.22, radius: 1.05 },
-]
-
-for (let i = 0; i < roadPositions.count; i += 1) {
-  const x = roadPositions.getX(i)
-  const z = roadPositions.getY(i)
-  let height: number
-
-  if (Math.abs(x) <= 5) {
-    const leftRut = Math.exp(-(((x + 1.15) / 0.42) ** 2))
-    const rightRut = Math.exp(-(((x - 1.15) / 0.42) ** 2))
-    height = -0.4 - 0.12 * (leftRut + rightRut)
-    height += 0.045 * Math.sin(z * 0.72 + x * 0.55)
-
-    for (const pothole of roadPotholes) {
-      const distanceSquared = (x - pothole.x) ** 2 + (z - pothole.z) ** 2
-      height -= pothole.depth * Math.exp(-distanceSquared / (pothole.radius ** 2))
-    }
-
-    height = Math.max(height, -0.73)
-  } else {
-    const shoulder = THREE.MathUtils.clamp((Math.abs(x) - 5) / 2, 0, 1)
-    height = THREE.MathUtils.lerp(-0.4, -0.82, shoulder)
-  }
-
-  roadPositions.setZ(i, height)
-}
-
-roadGeometry.computeVertexNormals()
-roadGeometry.rotateX(-Math.PI / 2)
-
-const road = new THREE.Mesh(
-  roadGeometry,
-  new THREE.MeshStandardMaterial({
-    color: '#876447',
-    roughness: 1,
-    flatShading: true,
-  }),
-)
-road.receiveShadow = true
-scene.add(road)
-
-const terrain = new TerrainSystem(road, 14, 66, 70, 240)
+const terrain = new TerrainSystem(terrainMesh, 110, 110, 1, 1)
+new TerrainPhysics(physicsWorld)
 const grader = createGrader()
 const machine = grader.root
-machine.position.set(0, terrain.getHeightAt(0, 11) - 0.02, 11)
+machine.position.set(0, 0, 0)
 scene.add(machine)
-const vehicleMovement = new VehicleMovement(grader)
+const vehicleMovement = new VehicleMovement(physicsWorld, grader, machine.position)
 const bladeController = new BladeController(grader)
 const vehicleEffects = new VehicleEffects(scene)
 const vehicleAudio = new VehicleAudio()
@@ -320,35 +280,31 @@ camera.position.copy(desiredCameraPosition)
 function animate(): void {
   requestAnimationFrame(animate)
   const currentFrame = performance.now()
-  const delta = Math.min((currentFrame - previousFrame) / 1000, 0.05)
+  const frameDelta = (currentFrame - previousFrame) / 1000
+  const delta = Math.min(frameDelta, 0.05)
   previousFrame = currentFrame
   const bladeStatus = bladeController.update(delta, keys)
-  const telemetry = vehicleMovement.update(delta, keys, terrain, terrain.getResistance())
+  const telemetry = vehicleMovement.update(frameDelta, keys, 0)
   machine.updateMatrixWorld(true)
-  const workResult = terrain.updateBladeWork(grader.bladeAssembly, delta, telemetry.speedKmh / 3.6)
   vehicleEffects.update(
     delta,
     telemetry.speedKmh / 3.6,
     grader,
     terrain,
-    workResult.removedVolume > 0,
+    false,
   )
   vehicleAudio.update(
     telemetry.speedKmh / 3.6,
     bladeController.isMoving(),
-    workResult.removedVolume > 0,
+    false,
   )
 
   speedElement.textContent = `${telemetry.speedKmh.toFixed(0)} km/h`
   gearElement.textContent = `${telemetry.gear}ª${telemetry.parkingBrake ? ' · P' : ''}`
   parkingElement.textContent = telemetry.parkingBrake ? 'Ligado' : 'Desligado'
   bladeElement.textContent = bladeStatus
-  terrainElement.textContent = workResult.removedVolume > 0
-    ? 'Nivelando estrada'
-    : 'Pronto para trabalhar'
-  captionElement.textContent = workResult.removedVolume > 0
-    ? 'Lâmina cortando e distribuindo terra'
-    : 'Estrada deformável · Q/E operam a lâmina'
+  terrainElement.textContent = 'Plano de teste'
+  captionElement.textContent = 'Terreno plano · Q/E operam a lâmina'
 
   desiredCameraPosition
     .set(

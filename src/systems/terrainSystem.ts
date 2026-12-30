@@ -47,7 +47,7 @@ export class TerrainSystem {
 
   getHeightAt(x: number, z: number): number {
     const column = THREE.MathUtils.clamp((x + this.width / 2) / this.stepX, 0, this.columns - 1)
-    const row = THREE.MathUtils.clamp((this.length / 2 - z) / this.stepZ, 0, this.rows - 1)
+    const row = THREE.MathUtils.clamp((z + this.length / 2) / this.stepZ, 0, this.rows - 1)
     const left = Math.floor(column)
     const top = Math.floor(row)
     const right = Math.min(left + 1, this.columns - 1)
@@ -124,7 +124,7 @@ export class TerrainSystem {
     onRemoved: (amount: number) => void,
   ): void {
     const centerColumn = Math.round((x + this.width / 2) / this.stepX)
-    const centerRow = Math.round((this.length / 2 - z) / this.stepZ)
+    const centerRow = Math.round((z + this.length / 2) / this.stepZ)
 
     for (let rowOffset = -1; rowOffset <= 1; rowOffset += 1) {
       const row = centerRow + rowOffset

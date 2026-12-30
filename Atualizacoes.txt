@@ -98,3 +98,40 @@ repositorio remoto foi criado ou publicado hoje.
 E possivel preparar o projeto para o GitHub. Antes de criar/publicar um
 repositorio, definir o nome e escolher a visibilidade (privado ou publico).
 Tambem e recomendavel revisar os arquivos que serao enviados.
+
+
+ETAPA DE FISICA COM RAPIER - BASE PLANA
+==================================
+
+- Adicionado @dimforge/rapier3d-compat 0.21.0; Rapier e inicializado antes
+  da criacao da cena e do mundo fisico.
+- Mundo com gravidade de -9.81 m/s2 e passo fixo de 1/60 s, usando
+  acumulador de tempo com limite de 0.25 s.
+- Chassi dinamico de 12.000 kg, centro de massa local em (0, 1.08, -0.15)
+  e inercia principal (85.000, 85.000, 18.000).
+- Controlador raycast com seis rodas; suspensao com comprimento de repouso
+  0.35 m, rigidez 20, amortecimento 2/3, curso maximo 0.2 m e forca maxima
+  de 42.000 por roda. Atrito longitudinal 10.5 e lateral 2.4.
+- Direcao nas duas rodas dianteiras; tracao nas quatro traseiras; freio nas
+  seis rodas. Forca total por marcha: 9.000, 16.000 e 24.000; re: 8.000.
+  Limites de velocidade por marcha: 2.8, 5.5 e 8.3 m/s. Freio de repouso:
+  40; freio de servico: 700; freio de estacionamento: 1.100.
+- Para isolar a fisica do veiculo, a estrada e os buracos foram substituidos
+  temporariamente por uma superficie plana de 110 x 110 m e um colisor
+  estatico plano. A malha visual continua sincronizada ao chassi.
+- A deformacao do solo e a resistencia da lamina ficam pausadas nesta etapa;
+  os controles visuais da lamina, camera, audio, poeira e painel permanecem.
+  A deformacao e o heightfield serao retomados depois que a conducao estiver
+  estavel no terreno simples.
+- A rotacao visual das rodas acompanha o sentido de movimento do controlador.
+- Teste no navegador: velocidade proxima de zero em repouso; aceleracao,
+  freio e re responderam sem a fuga de velocidade observada no terreno
+  irregular.
+- `npm run build` concluido sem erros. Permanece apenas o aviso nao bloqueante
+  do Vite sobre o tamanho do bundle.
+
+MODELO CATERPILLAR 140H
+-----------------------
+- O link enviado indica licenca Creative Commons Attribution (CC BY 4.0).
+- O modelo ainda nao foi incorporado ao projeto; caso seja usado, incluir os
+  creditos exigidos pela licenca.
