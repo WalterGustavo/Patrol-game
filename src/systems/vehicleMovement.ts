@@ -86,7 +86,7 @@ export class VehicleMovement {
       this.vehicle.setWheelMaxSuspensionTravel(index, 0.2)
       this.vehicle.setWheelMaxSuspensionForce(index, 42000)
       this.vehicle.setWheelFrictionSlip(index, 3.2)
-      this.vehicle.setWheelSideFrictionStiffness(index, 1)
+      this.vehicle.setWheelSideFrictionStiffness(index, 0.1)
     }
   }
 

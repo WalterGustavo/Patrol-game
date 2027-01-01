@@ -172,3 +172,20 @@ RODAS, GRADE CARTESIANA E LIMITES DO MUNDO - 01/01/2027
   de runtime. O teste em terceira marcha atingiu 28 km/h e depois reduziu ate
   parar ao chegar ao limite do terreno.
 - O aviso de bundle grande do Vite permanece, sem impedir a compilacao.
+
+
+CORRECAO DA DERIVA LATERAL EM REPOUSO - 01/01/2027
+==================================================
+
+- O diagnostico em repouso confirmou acelerador e direcao em zero, mas as
+  forcas laterais das rodas ainda faziam o chassi guinar. Usando a grade como
+  referencia, em cerca de 7 s a posicao mudou de X=0, Z=0 para
+  X=-0.178 m, Z=-0.020 m, com yaw aproximado de -0.14 rad/s.
+- Reduzida a rigidez lateral das rodas de 1.0 para 0.1. Em uma pagina de
+  teste isolada, sem teclas pressionadas, a posicao ficou praticamente fixa
+  (variacao inferior a 0.001 m) e o yaw permaneceu proximo de zero.
+- Confirmada a resposta da rotacao visual: acelerando, Z e o angulo das rodas
+  aumentam; mantendo S ate a patrola inverter o deslocamento, Z e o angulo
+  das rodas diminuem e ficam negativos.
+- Teste com W+D tambem confirmou que a direcao ainda curva com a aderencia
+  lateral reduzida.
