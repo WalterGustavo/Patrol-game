@@ -240,3 +240,30 @@ ARTICULACAO VISUAL PROGRESSIVA POR VELOCIDADE - 01/01/2027
   A pagina nao reportou erros de runtime.
 - `npm run build` concluido sem erros; permanece o aviso nao bloqueante do
   Vite sobre o bundle acima de 500 KB.
+
+
+ATUALIZACOES VISUAIS, DIRECAO E PAINEL DE INFORMACOES - 01/01/2027
+==================================================================
+
+- Aprimorados os detalhes visuais da lamina: torres de suporte, pistoes
+  hidraulicos com camisa e haste, mangueiras e mecanismo de deslocamento
+  lateral com trilho-guia. As ancoragens usadas pelo controlador foram mantidas.
+- A moldboard passou a ter geometria solida, com 0.13 m de espessura,
+  concavidade voltada para +Z e fechamentos laterais. A borda de corte foi
+  posicionada em y=-0.60, inclinada em -30 graus e afunilada: espessura inferior
+  de 0.027 m, 70% menor que os 0.09 m da parte superior.
+- Ajustado o esterco: parado sem acelerador, o angulo das rodas muda mais
+  devagar; ao reduzir a velocidade, o alvo de esterco nao encolhe. A frenagem
+  foi reforcada para 1300 com freio de servico e 1600 com freio de mao.
+- A articulacao visual acompanha a direcao enquanto a patrola se move e
+  congela no angulo atual ao parar, sem retornar sozinha ao centro. As rodas
+  dianteiras podem voltar ao centro independentemente do quadro dianteiro.
+- Adicionado ao painel de informacoes um botao para recolher os dados e
+  controles ate um icone de informacao e expandi-los novamente. O estado do
+  botao atualiza os atributos acessiveis `aria-expanded` e `aria-label`.
+- Testes no navegador confirmaram direcao parada em 0 km/h, movimento com W+D,
+  frenagem ate 0 km/h, congelamento visual da articulacao ao parar, operacao da
+  lamina com Q/E e alternancia entre painel recolhido e expandido, sem erros de
+  runtime.
+- `npm run build` concluido sem erros. Permanece o aviso nao bloqueante do Vite
+  para o bundle acima de 500 KB.

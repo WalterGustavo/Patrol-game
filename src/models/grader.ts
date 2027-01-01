@@ -219,34 +219,81 @@ function addWheel(parent: THREE.Object3D, x: number, z: number, radius: number):
 // -------------------------------------------------------------------- lâmina
 /** Moldboard com curvatura de verdade (perfil em arco), não uma chapa plana. */
 function createBladeGeometry(): THREE.BufferGeometry {
+  // Lâmina sólida com espessura (frente, verso e fechamentos), não uma folha.
   const length = 4.3
-  const height = 0.78
+  const height = 0.74
+  const thickness = 0.13
   const lengthSegments = 24
   const profileSegments = 10
   const vertices: number[] = []
   const indices: number[] = []
 
-  for (let i = 0; i <= lengthSegments; i += 1) {
-    const x = -length / 2 + (i / lengthSegments) * length
-    for (let j = 0; j <= profileSegments; j += 1) {
-      const t = j / profileSegments // 0 = borda de corte, 1 = topo
-      const y = -height / 2 + t * height
-      // arco: topo jogado para trás, meio avançando (curva de rolamento da terra)
-      const z = 0.30 * Math.sin(t * Math.PI * 0.82) - 0.10 * t
-      vertices.push(x, y, z)
+  const profilePoint = (t: number): [number, number] => {
+    const y = -height / 2 + t * height
+    const z = 0.30 * Math.sin(t * Math.PI * 0.82) - 0.10 * t
+    return [y, z]
+  }
+
+  // duas superfícies: 0 = frente (côncava), 1 = verso deslocado em -Z
+  for (const layer of [0, 1]) {
+    for (let i = 0; i <= lengthSegments; i += 1) {
+      const x = -length / 2 + (i / lengthSegments) * length
+      for (let j = 0; j <= profileSegments; j += 1) {
+        const [y, z] = profilePoint(j / profileSegments)
+        vertices.push(x, y, z - layer * thickness)
+      }
     }
   }
+  const row = profileSegments + 1
+  const backOffset = (lengthSegments + 1) * row
   for (let i = 0; i < lengthSegments; i += 1) {
     for (let j = 0; j < profileSegments; j += 1) {
-      const a = i * (profileSegments + 1) + j
-      const b = a + profileSegments + 1
-      indices.push(a, b, a + 1, b, b + 1, a + 1)
+      const a = i * row + j
+      const b = a + row
+      indices.push(a, b, a + 1, b, b + 1, a + 1) // frente
+      indices.push(backOffset + a, backOffset + a + 1, backOffset + b)
+      indices.push(backOffset + b, backOffset + a + 1, backOffset + b + 1) // verso
     }
+    // fechamentos de topo e de baixo
+    const topA = i * row + profileSegments
+    const topB = topA + row
+    indices.push(topA, backOffset + topA, topB, topB, backOffset + topA, backOffset + topB)
+    const botA = i * row
+    const botB = botA + row
+    indices.push(botA, botB, backOffset + botA, botB, backOffset + botB, backOffset + botA)
   }
+  // fechamentos laterais
+  for (let j = 0; j < profileSegments; j += 1) {
+    indices.push(j, j + 1, backOffset + j, j + 1, backOffset + j + 1, backOffset + j)
+    const a = lengthSegments * row + j
+    indices.push(a, backOffset + a, a + 1, a + 1, backOffset + a, backOffset + a + 1)
+  }
+
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
+  return geometry
+}
+
+function createCuttingEdgeGeometry(): THREE.BufferGeometry {
+  const length = 4.34
+  const height = 0.2
+  const upperThickness = 0.09
+  const lowerThickness = upperThickness * 0.3
+  const crossSection = new THREE.Shape()
+  crossSection.moveTo(-upperThickness / 2, height / 2)
+  crossSection.lineTo(upperThickness / 2, height / 2)
+  crossSection.lineTo(lowerThickness / 2, -height / 2)
+  crossSection.lineTo(-lowerThickness / 2, -height / 2)
+  crossSection.closePath()
+
+  const geometry = new THREE.ExtrudeGeometry(crossSection, {
+    depth: length,
+    bevelEnabled: false,
+  })
+  geometry.rotateY(Math.PI / 2)
+  geometry.translate(-length / 2, 0, 0)
   return geometry
 }
 
@@ -506,19 +553,12 @@ export function createGrader(): GraderModel {
   }
   void circle
 
-  // moldboard curvo + lâmina de corte + cantos (end bits) + costelas
-  addMesh(bladeAssembly, createBladeGeometry(), bladeSteel, v(0, 0.02, 0.12))
-  const edge = addBox(bladeAssembly, v(4.34, 0.17, 0.05), v(0, -0.4, 0.16), cuttingEdge, 0.015)
-  edge.rotation.x = 0.18
-  for (const side of [-1, 1]) {
-    const endBit = addBox(bladeAssembly, v(0.06, 0.8, 0.55), v(side * 2.16, 0.02, 0.28), bladeSteel, 0.02)
-    endBit.rotation.y = side * -0.12
-  }
-  for (let i = 0; i < 7; i += 1) {
-    const x = -1.8 + i * 0.6
-    addBar(bladeAssembly, v(x, -0.32, -0.02), v(x, 0.42, -0.14), 0.045, paintDark, 8)
-  }
-  addBar(bladeAssembly, v(-2.05, 0.46, -0.12), v(2.05, 0.46, -0.12), 0.07, paint, 12)
+  // lâmina curva simples: parte côncava virada para a frente (+Z, sentido
+  // de trabalho), com a borda de corte prateada embaixo
+  const moldboard = addMesh(bladeAssembly, createBladeGeometry(), bladeSteel, v(0, -0.3, 0.12))
+  moldboard.rotation.y = Math.PI
+  const edge = addMesh(bladeAssembly, createCuttingEdgeGeometry(), cuttingEdge, v(0, -0.6, 0.16))
+  edge.rotation.x = -Math.PI / 6
   // motor de giro do círculo
   const swingMotor = addMesh(bladeAssembly, new THREE.CylinderGeometry(0.13, 0.13, 0.34, 12), blackMetal, v(0.55, 0.34, -0.55))
   void swingMotor
@@ -533,36 +573,79 @@ export function createGrader(): GraderModel {
   soilPile.scale.set(1.6, 0.22, 0.42)
   soilPile.visible = false
 
-  // ---- atuadores da lâmina (âncoras idênticas às de antes)
+  // ---- pistões da lâmina
+  // Cada pistão são dois atuadores com a mesma âncora: a camisa (grossa,
+  // pintada) ocupa a metade do lado da âncora e a haste cromada a metade
+  // do lado da lâmina. O bladeController estica os dois juntos, então o
+  // pistão "abre e fecha" acompanhando altura, giro e deslocamento.
   const bladeActuators: BladeActuator[] = []
-  for (const side of [-1, 1]) {
-    const anchor = v(side * 0.3, 0.97, 3.4)
-    const attachmentPoint = v(side * 0.9, 0.05, -0.15)
+  const addPiston = (
+    anchor: THREE.Vector3,
+    attachmentPoint: THREE.Vector3,
+    barrelRadius: number,
+  ): void => {
     const end = attachmentPoint.clone().add(bladeAssembly.position)
-    const outer = addBar(frontSection, anchor, end, 0.13, paint, 14)
-    bladeActuators.push({ mesh: outer, anchor, attachmentPoint, restLength: end.distanceTo(anchor) })
+    const restLength = end.distanceTo(anchor)
+    const direction = end.clone().sub(anchor).normalize()
+    const midpoint = anchor.clone().add(end).multiplyScalar(0.5)
 
-    const rodAnchor = v(side * 0.68, 1.48, 2.64)
-    const rodAttachment = v(side * 0.9, 0.15, -0.15)
-    const rodEnd = rodAttachment.clone().add(bladeAssembly.position)
-    const rod = addBar(frontSection, rodAnchor, rodEnd, 0.065, chrome, 12)
-    bladeActuators.push({ mesh: rod, anchor: rodAnchor, attachmentPoint: rodAttachment, restLength: rodEnd.distanceTo(rodAnchor) })
+    const barrelGeo = new THREE.CylinderGeometry(barrelRadius, barrelRadius, restLength * 0.58, 16)
+    barrelGeo.translate(0, -restLength * 0.21, 0)
+    const barrel = new THREE.Mesh(barrelGeo, paint)
+    barrel.position.copy(midpoint)
+    barrel.quaternion.setFromUnitVectors(up, direction)
+    barrel.castShadow = true
+    frontSection.add(barrel)
+    bladeActuators.push({ mesh: barrel, anchor, attachmentPoint, restLength })
 
-    // mangueiras acompanhando os cilindros
-    addHose(frontSection, [
-      v(side * 0.45, 1.85, 2.6),
-      v(side * 0.62, 1.5, 2.2),
-      v(side * 0.78, 1.05, 1.55),
-      v(side * 0.9, 0.85, 1.1),
-    ])
-    addHose(frontSection, [
-      v(side * 0.38, 1.9, 2.75),
-      v(side * 0.5, 1.35, 2.45),
-      v(side * 0.55, 0.95, 1.7),
-    ], 0.026)
+    const rodGeo = new THREE.CylinderGeometry(barrelRadius * 0.55, barrelRadius * 0.55, restLength * 0.52, 12)
+    rodGeo.translate(0, restLength * 0.24, 0)
+    const rod = new THREE.Mesh(rodGeo, chrome)
+    rod.position.copy(midpoint)
+    rod.quaternion.setFromUnitVectors(up, direction)
+    rod.castShadow = true
+    frontSection.add(rod)
+    bladeActuators.push({ mesh: rod, anchor, attachmentPoint, restLength })
+
+    for (const point of [anchor, end]) {
+      const eye = addMesh(frontSection, new THREE.SphereGeometry(barrelRadius * 0.9, 10, 8), frameSteel, point)
+      eye.scale.set(0.75, 1, 1)
+    }
   }
-  // cilindro de deslocamento lateral (side shift) sobre o círculo
-  addHydraulic(frontSection, v(-0.55, 1.15, 1.9), v(0.35, 0.95, 1.35), 0.06)
+
+  // torres de suporte dos pistões de levantamento, presas ao quadro
+  for (const side of [-1, 1]) {
+    addBar(frontSection, v(side * 0.35, 1.95, 1.75), v(side * 1.08, 2.12, 1.38), 0.07, paint, 10)
+    addBar(frontSection, v(side * 1.08, 2.12, 1.38), v(side * 1.08, 1.35, 1.3), 0.06, paint, 10)
+    addBar(frontSection, v(side * 1.08, 1.35, 1.3), v(side * 0.55, 1.05, 2.2), 0.05, paintDark, 8)
+    addBar(bladeAssembly, v(side * 1.05, 0.46, -0.12), v(side * 1.38, 0.55, -0.12), 0.055, paintDark, 8)
+    addBar(bladeAssembly, v(side * 1.38, 0.55, -0.12), v(side * 1.38, 0.3, -0.12), 0.05, paintDark, 8)
+
+    // PISTÃO VERTICAL de levantamento: torre (alto) -> topo da lâmina
+    addPiston(v(side * 1.08, 2.12, 1.38), v(side * 1.38, 0.55, -0.12), 0.095)
+
+    addHose(frontSection, [
+      v(side * 0.4, 2.0, 1.9),
+      v(side * 0.85, 2.18, 1.6),
+      v(side * 1.12, 2.05, 1.42),
+      v(side * 1.14, 1.8, 1.36),
+    ], 0.028)
+  }
+
+  // MECANISMO LATERAL (side shift): pistão horizontal cruzando a barra de
+  // tração, empurrando/puxando o círculo para direita e esquerda, com
+  // trilho-guia sobre o círculo por onde o conjunto desliza.
+  addBar(frontSection, v(-0.95, 1.02, 2.1), v(-0.95, 0.82, 2.1), 0.055, paintDark, 8)
+  addPiston(v(-0.95, 1.02, 2.1), v(0.72, 0.34, -0.42), 0.075)
+  addBar(bladeAssembly, v(-0.95, 0.34, -0.42), v(0.95, 0.34, -0.42), 0.045, steel, 10)
+  for (const side of [-1, 1]) {
+    addBox(bladeAssembly, v(0.16, 0.16, 0.16), v(side * 0.72, 0.34, -0.42), frameSteel, 0.03)
+  }
+  addHose(frontSection, [
+    v(-0.5, 1.9, 2.3),
+    v(-0.85, 1.45, 2.25),
+    v(-0.98, 1.1, 2.12),
+  ], 0.026)
 
   return { root, wheels, frontSection, bladeAssembly, bladeActuators, steeringWheel, soilPile }
 }

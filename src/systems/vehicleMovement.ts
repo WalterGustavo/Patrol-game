@@ -29,6 +29,8 @@ export class VehicleMovement {
   private accumulator = 0
   private currentSpeed = 0
   private steeringAngle = 0
+  private articulationUnlock = 0
+  private articulationAngle = 0
   private gear = 1
   private parkingBrake = false
 
@@ -139,9 +141,12 @@ export class VehicleMovement {
     const speedAbs = Math.abs(speed)
     const speedFraction = THREE.MathUtils.clamp(speedAbs / 12, 0, 1)
     const maximumSteering = THREE.MathUtils.lerp(0.5, 0.22, speedFraction)
-    const lockFactor = THREE.MathUtils.clamp(0.35 + speedAbs / 3, 0.35, 1)
-    const steeringTarget = steeringInput * maximumSteering * lockFactor
-    this.steeringAngle = THREE.MathUtils.damp(this.steeringAngle, steeringTarget, 5, delta)
+    // O alvo NÃO encolhe conforme a velocidade cai: freando esterçado, as
+    // rodas mantêm o ângulo em vez de voltar ao centro deslizando a frente.
+    // Parado, o esterço só entra mais devagar (evita arrastar o pneu).
+    const steeringTarget = steeringInput * maximumSteering
+    const steeringRate = speedAbs < 0.3 && throttle === 0 ? 2.2 : 5
+    this.steeringAngle = THREE.MathUtils.damp(this.steeringAngle, steeringTarget, steeringRate, delta)
 
     for (const index of frontWheelIndices) {
       this.vehicle.setWheelSteering(index, -this.steeringAngle)
@@ -159,7 +164,7 @@ export class VehicleMovement {
       this.vehicle.setWheelEngineForce(index, engineForcePerWheel)
     }
 
-    const braking = this.parkingBrake ? 1100 : keys.has(' ') ? 700 : throttle === 0 ? 40 : 0
+    const braking = this.parkingBrake ? 1600 : keys.has(' ') ? 1300 : throttle === 0 ? 40 : 0
     for (const index of rearWheelIndices) {
       this.vehicle.setWheelBrake(index, braking)
     }
@@ -210,13 +215,16 @@ export class VehicleMovement {
   }
 
   private updateVisualArticulation(delta: number): void {
-    const unlock = THREE.MathUtils.clamp((this.currentSpeed - 0.15) / 1.2, 0, 1)
-    const target = -this.steeringAngle * 0.2 * unlock
-    this.grader.frontSection.rotation.y = THREE.MathUtils.lerp(
-      this.grader.frontSection.rotation.y,
-      target,
-      1 - Math.exp(-delta * 3.5),
-    )
+    // A articulação só acompanha a direção com a máquina em movimento.
+    // Parada, ela CONGELA onde ficou: soltar freio ou direção faz só as
+    // rodas voltarem ao centro, o quadro dianteiro não desliza de volta.
+    const speedUnlock = THREE.MathUtils.clamp((this.currentSpeed - 0.15) / 1.2, 0, 1)
+    this.articulationUnlock = speedUnlock
+    if (this.currentSpeed > 0.15) {
+      const target = -this.steeringAngle * 0.2 * this.articulationUnlock
+      this.articulationAngle = THREE.MathUtils.damp(this.articulationAngle, target, 3.5, delta)
+    }
+    this.grader.frontSection.rotation.y = this.articulationAngle
     this.grader.steeringWheel.rotation.z = -this.steeringAngle * 1.8
   }
 }

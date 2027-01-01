@@ -36,42 +36,61 @@ app.innerHTML = `
     </header>
     <section class="game-stage" aria-label="Cena do jogo">
       <div id="scene-container"></div>
-      <aside class="mission-panel">
-        <p class="eyebrow">OBRA 01</p>
-        <h1>Terreno plano</h1>
-        <p class="mission-copy">Área vazia para testar a física e os controles da motoniveladora.</p>
-        <div class="readout">
-          <span>VELOCIDADE</span>
-          <strong id="speed-readout">0 km/h</strong>
+      <aside class="mission-panel" id="mission-panel" aria-label="Informações da missão">
+        <button
+          class="panel-toggle"
+          id="panel-toggle"
+          type="button"
+          aria-label="Recolher informações"
+          aria-expanded="true"
+          aria-controls="mission-panel-content"
+          title="Recolher informações"
+        >
+          <svg class="panel-collapse-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <svg class="panel-info-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+            <path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="mission-panel-content" id="mission-panel-content">
+          <p class="eyebrow">OBRA 01</p>
+          <h1>Terreno plano</h1>
+          <p class="mission-copy">Área vazia para testar a física e os controles da motoniveladora.</p>
+          <div class="readout">
+            <span>VELOCIDADE</span>
+            <strong id="speed-readout">0 km/h</strong>
+          </div>
+          <div class="readout">
+            <span>MARCHA</span>
+            <strong id="gear-readout">1ª</strong>
+          </div>
+          <div class="readout">
+            <span>FREIO DE MÃO</span>
+            <strong id="parking-readout">Desligado</strong>
+          </div>
+          <div class="readout">
+            <span>LÂMINA</span>
+            <strong id="blade-readout">Elevada</strong>
+          </div>
+          <div class="readout">
+            <span>TERRENO</span>
+            <strong id="terrain-readout">Pronto para trabalhar</strong>
+          </div>
+          <details class="controls">
+            <summary class="eyebrow">CONTROLES E TECLAS</summary>
+            <div><kbd>W</kbd><kbd>S</kbd><span>Acelerar / ré</span></div>
+            <div><kbd>A</kbd><kbd>D</kbd><span>Direção</span></div>
+            <div><kbd>Espaço</kbd><span>Freio · P: estacionamento</span></div>
+            <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>Marcha</span></div>
+            <div><kbd>Q</kbd><kbd>E</kbd><span>Levantar / baixar lâmina</span></div>
+            <div><kbd>Z</kbd><kbd>C</kbd><span>Girar · R/F inclinar</span></div>
+            <div><kbd>T</kbd><kbd>G</kbd><span>Deslocar · V/B ponta da lâmina</span></div>
+            <div><kbd>X</kbd><span>Resetar lâmina</span></div>
+          </details>
+          <p class="camera-help">Câmera: arraste para orbitar · roda para zoom · duplo clique para resetar.</p>
         </div>
-        <div class="readout">
-          <span>MARCHA</span>
-          <strong id="gear-readout">1ª</strong>
-        </div>
-        <div class="readout">
-          <span>FREIO DE MÃO</span>
-          <strong id="parking-readout">Desligado</strong>
-        </div>
-        <div class="readout">
-          <span>LÂMINA</span>
-          <strong id="blade-readout">Elevada</strong>
-        </div>
-        <div class="readout">
-          <span>TERRENO</span>
-          <strong id="terrain-readout">Pronto para trabalhar</strong>
-        </div>
-        <details class="controls">
-          <summary class="eyebrow">CONTROLES E TECLAS</summary>
-          <div><kbd>W</kbd><kbd>S</kbd><span>Acelerar / ré</span></div>
-          <div><kbd>A</kbd><kbd>D</kbd><span>Direção</span></div>
-          <div><kbd>Espaço</kbd><span>Freio · P: estacionamento</span></div>
-          <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>Marcha</span></div>
-          <div><kbd>Q</kbd><kbd>E</kbd><span>Levantar / baixar lâmina</span></div>
-          <div><kbd>Z</kbd><kbd>C</kbd><span>Girar · R/F inclinar</span></div>
-          <div><kbd>T</kbd><kbd>G</kbd><span>Deslocar · V/B ponta da lâmina</span></div>
-          <div><kbd>X</kbd><span>Resetar lâmina</span></div>
-        </details>
-        <p class="camera-help">Câmera: arraste para orbitar · roda para zoom · duplo clique para resetar.</p>
       </aside>
       <div class="scene-caption"><span class="caption-dot"></span><span id="scene-caption">Estrada deformável</span></div>
     </section>
@@ -85,6 +104,8 @@ const parkingReadout = document.querySelector<HTMLElement>('#parking-readout')
 const bladeReadout = document.querySelector<HTMLElement>('#blade-readout')
 const terrainReadout = document.querySelector<HTMLElement>('#terrain-readout')
 const sceneCaption = document.querySelector<HTMLElement>('#scene-caption')
+const missionPanel = document.querySelector<HTMLElement>('#mission-panel')
+const panelToggle = document.querySelector<HTMLButtonElement>('#panel-toggle')
 
 if (
   !container ||
@@ -93,7 +114,9 @@ if (
   !parkingReadout ||
   !bladeReadout ||
   !terrainReadout ||
-  !sceneCaption
+  !sceneCaption ||
+  !missionPanel ||
+  !panelToggle
 ) {
   throw new Error('Elementos da interface do jogo não foram criados.')
 }
@@ -105,6 +128,16 @@ const parkingElement = parkingReadout
 const bladeElement = bladeReadout
 const terrainElement = terrainReadout
 const captionElement = sceneCaption
+const missionPanelElement = missionPanel
+const panelToggleElement = panelToggle
+
+panelToggleElement.addEventListener('click', () => {
+  const collapsed = missionPanelElement.classList.toggle('is-collapsed')
+  const label = collapsed ? 'Expandir informações' : 'Recolher informações'
+  panelToggleElement.setAttribute('aria-expanded', String(!collapsed))
+  panelToggleElement.setAttribute('aria-label', label)
+  panelToggleElement.title = label
+})
 
 const scene = new THREE.Scene()
 scene.background = new THREE.Color('#9bc8d3')
