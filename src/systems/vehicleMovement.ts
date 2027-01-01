@@ -134,9 +134,11 @@ export class VehicleMovement {
     const steeringInput = Number(keys.has('d') || keys.has('arrowright')) -
       Number(keys.has('a') || keys.has('arrowleft'))
     const speed = this.vehicle.currentVehicleSpeed()
-    const speedFraction = THREE.MathUtils.clamp(Math.abs(speed) / 12, 0, 1)
+    const speedAbs = Math.abs(speed)
+    const speedFraction = THREE.MathUtils.clamp(speedAbs / 12, 0, 1)
     const maximumSteering = THREE.MathUtils.lerp(0.5, 0.22, speedFraction)
-    const steeringTarget = steeringInput * maximumSteering
+    const lockFactor = THREE.MathUtils.clamp(0.35 + speedAbs / 3, 0.35, 1)
+    const steeringTarget = steeringInput * maximumSteering * lockFactor
     this.steeringAngle = THREE.MathUtils.damp(this.steeringAngle, steeringTarget, 5, delta)
 
     for (const index of frontWheelIndices) {
@@ -200,18 +202,18 @@ export class VehicleMovement {
       const rotation = this.vehicle.wheelRotation(index)
       if (rotation !== null) wheel.rotation.x = rotation
       if (frontWheelIndices.includes(index)) {
-        wheel.rotation.y = -(this.vehicle.wheelSteering(index) ?? 0)
+        wheel.rotation.y = this.vehicle.wheelSteering(index) ?? 0
       }
     }
   }
 
   private updateVisualArticulation(delta: number): void {
-    const target = this.steeringAngle * 0.2
+    const target = -this.steeringAngle * 0.2
     this.grader.frontSection.rotation.y = THREE.MathUtils.lerp(
       this.grader.frontSection.rotation.y,
       target,
       1 - Math.exp(-delta * 3.5),
     )
-    this.grader.steeringWheel.rotation.z = this.steeringAngle * 1.8
+    this.grader.steeringWheel.rotation.z = -this.steeringAngle * 1.8
   }
 }

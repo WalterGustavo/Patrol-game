@@ -206,3 +206,20 @@ CORRECAO DA DIRECAO E DAS RODAS DIANTEIRAS - 01/01/2027
 - `npm run build` concluido sem erros e a pagina recarregou sem erros de
   runtime. Permanece somente o aviso nao bloqueante do Vite sobre o bundle
   acima de 500 KB.
+
+
+AJUSTE DO VISUAL E DO ESTERCO EM BAIXA VELOCIDADE - 01/01/2027
+=============================================================
+
+- Mantido o sinal invertido no steering fisico do Rapier. O visual das rodas
+  dianteiras agora copia diretamente o angulo do controlador; a articulacao e
+  o volante usam o sinal oposto do angulo de entrada para acompanhar a curva.
+- Limitado o esterco parado com `lockFactor = clamp(0.35 + |speed| / 3,
+  0.35, 1)`. O esterco maximo e liberado gradualmente conforme a velocidade.
+- Com D parado por 1.8 s, o painel permaneceu em 0 km/h. No teste Rapier
+  isolado, com angulo de -0.175 rad e atrito lateral 0.5, a deriva horizontal
+  permaneceu abaixo de 0.001 m e o yaw proximo de zero apos oito segundos.
+- Testes W+D e W+A mostraram curvas em sentidos opostos na grade; a velocidade
+  chegou a cerca de 5 km/h em cada teste. A pagina nao reportou erros.
+- `npm run build` concluido sem erros; permanece o aviso nao bloqueante do
+  Vite sobre o bundle acima de 500 KB.
