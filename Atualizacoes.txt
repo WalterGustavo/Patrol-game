@@ -189,3 +189,20 @@ CORRECAO DA DERIVA LATERAL EM REPOUSO - 01/01/2027
   das rodas diminuem e ficam negativos.
 - Teste com W+D tambem confirmou que a direcao ainda curva com a aderencia
   lateral reduzida.
+
+
+CORRECAO DA DIRECAO E DAS RODAS DIANTEIRAS - 01/01/2027
+=======================================================
+
+- Definida a ordem Euler YXZ nas rodas para aplicar a direcao antes do giro
+  visual, evitando misturar os eixos da roda.
+- Invertido o sinal enviado ao steering do Rapier e ajustado o sinal visual
+  das rodas dianteiras. A articulacao dianteira e o volante acompanham a curva.
+- Rigidez lateral alterada de 0.1 para 0.5. Em dez segundos sem comando, o
+  teste Rapier permaneceu praticamente parado (deriva horizontal abaixo de
+  0.001 m); no navegador, a grade nao mostrou deslocamento apos oito segundos.
+- Testado D parado: painel permaneceu em 0 km/h. Testado W+D: a patrola curvou
+  para a direita, atingindo cerca de 4 km/h em pouco mais de dois segundos.
+- `npm run build` concluido sem erros e a pagina recarregou sem erros de
+  runtime. Permanece somente o aviso nao bloqueante do Vite sobre o bundle
+  acima de 500 KB.

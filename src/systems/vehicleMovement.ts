@@ -86,7 +86,7 @@ export class VehicleMovement {
       this.vehicle.setWheelMaxSuspensionTravel(index, 0.2)
       this.vehicle.setWheelMaxSuspensionForce(index, 42000)
       this.vehicle.setWheelFrictionSlip(index, 3.2)
-      this.vehicle.setWheelSideFrictionStiffness(index, 0.1)
+      this.vehicle.setWheelSideFrictionStiffness(index, 0.5)
     }
   }
 
@@ -140,7 +140,7 @@ export class VehicleMovement {
     this.steeringAngle = THREE.MathUtils.damp(this.steeringAngle, steeringTarget, 5, delta)
 
     for (const index of frontWheelIndices) {
-      this.vehicle.setWheelSteering(index, this.steeringAngle)
+      this.vehicle.setWheelSteering(index, -this.steeringAngle)
     }
 
     const reachedForwardLimit = throttle > 0 && speed >= gearSpeedLimits[this.gear - 1]
@@ -200,7 +200,7 @@ export class VehicleMovement {
       const rotation = this.vehicle.wheelRotation(index)
       if (rotation !== null) wheel.rotation.x = rotation
       if (frontWheelIndices.includes(index)) {
-        wheel.rotation.y = this.vehicle.wheelSteering(index) ?? 0
+        wheel.rotation.y = -(this.vehicle.wheelSteering(index) ?? 0)
       }
     }
   }
@@ -212,6 +212,6 @@ export class VehicleMovement {
       target,
       1 - Math.exp(-delta * 3.5),
     )
-    this.grader.steeringWheel.rotation.z = -this.steeringAngle * 1.8
+    this.grader.steeringWheel.rotation.z = this.steeringAngle * 1.8
   }
 }
