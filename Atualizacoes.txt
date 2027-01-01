@@ -111,7 +111,7 @@ ETAPA DE FISICA COM RAPIER - BASE PLANA
   e inercia principal (85.000, 85.000, 18.000).
 - Controlador raycast com seis rodas; suspensao com comprimento de repouso
   0.35 m, rigidez 20, amortecimento 2/3, curso maximo 0.2 m e forca maxima
-  de 42.000 por roda. Atrito longitudinal 10.5 e lateral 2.4.
+  de 42.000 por roda. Atrito longitudinal 3.2 e lateral 1.0.
 - Direcao nas duas rodas dianteiras; tracao nas quatro traseiras; freio nas
   seis rodas. Forca total por marcha: 9.000, 16.000 e 24.000; re: 8.000.
   Limites de velocidade por marcha: 2.8, 5.5 e 8.3 m/s. Freio de repouso:
@@ -135,3 +135,40 @@ MODELO CATERPILLAR 140H
 - O link enviado indica licenca Creative Commons Attribution (CC BY 4.0).
 - O modelo ainda nao foi incorporado ao projeto; caso seja usado, incluir os
   creditos exigidos pela licenca.
+
+
+CORRECAO DE INSTABILIDADE EM REPOUSO - 01/01/2027
+=================================================
+
+- Causa encontrada: as rodas visuais ficam 0.02 m acima do raio efetivo do
+  pneu. O ponto de raycast usava essa altura sem compensacao, deixando o raio
+  do controlador 0.02 m curto para tocar o plano na posicao inicial. A
+  motoniveladora caia antes de a suspensao iniciar o suporte.
+- O contato abrupto, combinado com atrito longitudinal 10.5 e lateral 2.4,
+  fazia o controlador produzir grandes impulsos laterais alternados e yaw,
+  deslocando a maquina sozinha e causando tremor.
+- O ponto de conexao das rodas agora inicia com 0.03 m de compressao da
+  suspensao para garantir contato desde o primeiro passo. Atrito longitudinal
+  reduzido para 3.2 e lateral para 1.0.
+- Teste no navegador apos a correcao: leitura permaneceu em 0 km/h durante
+  sete segundos sem comando; com W atingiu 6 km/h em quatro segundos.
+- Build TypeScript/Vite concluido sem erros e sem erros de runtime no teste.
+  O aviso do Vite sobre bundle acima de 500 KB permanece.
+
+
+RODAS, GRADE CARTESIANA E LIMITES DO MUNDO - 01/01/2027
+======================================================
+
+- Corrigido o sentido visual de giro das rodas: a rotacao visual agora usa o
+  mesmo sinal da rotacao fornecida pelo controlador Rapier, invertendo o
+  sentido que aparecia errado ao acelerar e dar re.
+- Adicionada uma grade sobre o terreno plano de 110 x 110 m, com linhas
+  espacadas em 1 m e eixos centrais X (vermelho) e Z (azul) para indicar
+  orientacao e deslocamento.
+- Adicionadas paredes visuais e colisores fisicos em todo o perimetro do
+  terreno. Cada parede tem 8 m de altura e 1 m de espessura; o limite interno
+  fica alinhado aproximadamente em +/-54 m.
+- Build `npm run build` concluido com sucesso; a pagina recarregou sem erros
+  de runtime. O teste em terceira marcha atingiu 28 km/h e depois reduziu ate
+  parar ao chegar ao limite do terreno.
+- O aviso de bundle grande do Vite permanece, sem impedir a compilacao.

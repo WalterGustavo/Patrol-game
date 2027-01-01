@@ -4,7 +4,12 @@ import * as THREE from 'three'
 import { createGrader } from './models/grader'
 import { BladeController } from './systems/bladeController'
 import { TerrainSystem } from './systems/terrainSystem'
-import { TerrainPhysics } from './systems/terrainPhysics'
+import {
+  TerrainPhysics,
+  terrainHalfExtent,
+  terrainWallHeight,
+  terrainWallThickness,
+} from './systems/terrainPhysics'
 import { VehicleAudio } from './systems/vehicleAudio'
 import { VehicleEffects } from './systems/vehicleEffects'
 import { VehicleMovement } from './systems/vehicleMovement'
@@ -128,7 +133,8 @@ sunlight.shadow.camera.top = 45
 sunlight.shadow.camera.bottom = -45
 scene.add(sunlight)
 
-const terrainGeometry = new THREE.PlaneGeometry(110, 110)
+const terrainSize = terrainHalfExtent * 2
+const terrainGeometry = new THREE.PlaneGeometry(terrainSize, terrainSize)
 terrainGeometry.rotateX(-Math.PI / 2)
 const terrainMesh = new THREE.Mesh(
   terrainGeometry,
@@ -137,7 +143,67 @@ const terrainMesh = new THREE.Mesh(
 terrainMesh.receiveShadow = true
 scene.add(terrainMesh)
 
-const terrain = new TerrainSystem(terrainMesh, 110, 110, 1, 1)
+const groundGrid = new THREE.GridHelper(terrainSize, terrainSize, 0x3b3026, 0x654d38)
+groundGrid.position.y = 0.012
+const groundGridMaterial = groundGrid.material as THREE.LineBasicMaterial
+groundGridMaterial.transparent = true
+groundGridMaterial.opacity = 0.58
+groundGridMaterial.depthWrite = false
+scene.add(groundGrid)
+
+const xAxis = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-terrainHalfExtent, 0.02, 0),
+    new THREE.Vector3(terrainHalfExtent, 0.02, 0),
+  ]),
+  new THREE.LineBasicMaterial({ color: '#dc5947', depthWrite: false }),
+)
+const zAxis = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0.02, -terrainHalfExtent),
+    new THREE.Vector3(0, 0.02, terrainHalfExtent),
+  ]),
+  new THREE.LineBasicMaterial({ color: '#4fa7df', depthWrite: false }),
+)
+scene.add(xAxis, zAxis)
+
+const boundaryMaterial = new THREE.MeshStandardMaterial({
+  color: '#696258',
+  roughness: 0.95,
+})
+const boundaryPosition = terrainHalfExtent - terrainWallThickness / 2
+const boundaryMeshes = [
+  {
+    size: new THREE.Vector3(terrainWallThickness, terrainWallHeight, terrainSize),
+    position: new THREE.Vector3(-boundaryPosition, terrainWallHeight / 2, 0),
+  },
+  {
+    size: new THREE.Vector3(terrainWallThickness, terrainWallHeight, terrainSize),
+    position: new THREE.Vector3(boundaryPosition, terrainWallHeight / 2, 0),
+  },
+  {
+    size: new THREE.Vector3(terrainSize, terrainWallHeight, terrainWallThickness),
+    position: new THREE.Vector3(0, terrainWallHeight / 2, -boundaryPosition),
+  },
+  {
+    size: new THREE.Vector3(terrainSize, terrainWallHeight, terrainWallThickness),
+    position: new THREE.Vector3(0, terrainWallHeight / 2, boundaryPosition),
+  },
+]
+
+for (const boundary of boundaryMeshes) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(
+    boundary.size.x,
+    boundary.size.y,
+    boundary.size.z,
+  ), boundaryMaterial)
+  wall.position.copy(boundary.position)
+  wall.castShadow = true
+  wall.receiveShadow = true
+  scene.add(wall)
+}
+
+const terrain = new TerrainSystem(terrainMesh, terrainSize, terrainSize, 1, 1)
 new TerrainPhysics(physicsWorld)
 const grader = createGrader()
 const machine = grader.root

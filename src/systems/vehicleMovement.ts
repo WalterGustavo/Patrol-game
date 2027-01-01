@@ -12,6 +12,7 @@ export interface VehicleTelemetry {
 const fixedTimeStep = 1 / 60
 const maximumAccumulatedTime = 0.25
 const suspensionRestLength = 0.35
+const initialSuspensionCompression = 0.03
 const gearSpeedLimits = [2.8, 5.5, 8.3]
 const gearEngineForces = [9000, 16000, 24000]
 const reverseSpeedLimit = 2.8
@@ -68,7 +69,7 @@ export class VehicleMovement {
     for (const wheel of wheels) {
       const radius = Math.max(wheel.position.y - 0.02, 0.1)
       const connection = wheel.position.clone()
-      connection.y += suspensionRestLength
+      connection.y += suspensionRestLength - initialSuspensionCompression
       this.vehicle.addWheel(
         { x: connection.x, y: connection.y, z: connection.z },
         { x: 0, y: -1, z: 0 },
@@ -84,8 +85,8 @@ export class VehicleMovement {
       this.vehicle.setWheelSuspensionRelaxation(index, 3)
       this.vehicle.setWheelMaxSuspensionTravel(index, 0.2)
       this.vehicle.setWheelMaxSuspensionForce(index, 42000)
-      this.vehicle.setWheelFrictionSlip(index, 10.5)
-      this.vehicle.setWheelSideFrictionStiffness(index, 2.4)
+      this.vehicle.setWheelFrictionSlip(index, 3.2)
+      this.vehicle.setWheelSideFrictionStiffness(index, 1)
     }
   }
 
@@ -197,7 +198,7 @@ export class VehicleMovement {
       }
 
       const rotation = this.vehicle.wheelRotation(index)
-      if (rotation !== null) wheel.rotation.x = -rotation
+      if (rotation !== null) wheel.rotation.x = rotation
       if (frontWheelIndices.includes(index)) {
         wheel.rotation.y = this.vehicle.wheelSteering(index) ?? 0
       }
