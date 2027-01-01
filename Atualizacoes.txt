@@ -223,3 +223,20 @@ AJUSTE DO VISUAL E DO ESTERCO EM BAIXA VELOCIDADE - 01/01/2027
   chegou a cerca de 5 km/h em cada teste. A pagina nao reportou erros.
 - `npm run build` concluido sem erros; permanece o aviso nao bloqueante do
   Vite sobre o bundle acima de 500 KB.
+
+
+ARTICULACAO VISUAL PROGRESSIVA POR VELOCIDADE - 01/01/2027
+=========================================================
+
+- Adicionada a propriedade `currentSpeed`, atualizada em `step()` com o valor
+  absoluto da velocidade atual. O alvo visual da articulacao agora usa
+  `unlock = clamp((currentSpeed - 0.15) / 1.2, 0, 1)`, mantendo o lerp existente.
+- A 0 km/h, mantendo D, as rodas dianteiras esterçaram e o quadro dianteiro
+  permaneceu alinhado, sem mover a patrola. Em W+D, a articulacao visual entrou
+  progressivamente conforme a maquina acelerou; o painel chegou a 10 km/h.
+- Ao soltar W e manter D, a velocidade observada caiu de 8 para 5, 3 e 0 km/h.
+  Com a maquina parada, o quadro dianteiro retornou suavemente ao centro.
+- Nenhuma configuracao de fisica ou comando de esterco das rodas foi alterada.
+  A pagina nao reportou erros de runtime.
+- `npm run build` concluido sem erros; permanece o aviso nao bloqueante do
+  Vite sobre o bundle acima de 500 KB.

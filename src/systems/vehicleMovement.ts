@@ -27,6 +27,7 @@ export class VehicleMovement {
   private readonly chassis: RAPIER.RigidBody
   private readonly vehicle: RAPIER.DynamicRayCastVehicleController
   private accumulator = 0
+  private currentSpeed = 0
   private steeringAngle = 0
   private gear = 1
   private parkingBrake = false
@@ -134,6 +135,7 @@ export class VehicleMovement {
     const steeringInput = Number(keys.has('d') || keys.has('arrowright')) -
       Number(keys.has('a') || keys.has('arrowleft'))
     const speed = this.vehicle.currentVehicleSpeed()
+    this.currentSpeed = Math.abs(speed)
     const speedAbs = Math.abs(speed)
     const speedFraction = THREE.MathUtils.clamp(speedAbs / 12, 0, 1)
     const maximumSteering = THREE.MathUtils.lerp(0.5, 0.22, speedFraction)
@@ -208,7 +210,8 @@ export class VehicleMovement {
   }
 
   private updateVisualArticulation(delta: number): void {
-    const target = -this.steeringAngle * 0.2
+    const unlock = THREE.MathUtils.clamp((this.currentSpeed - 0.15) / 1.2, 0, 1)
+    const target = -this.steeringAngle * 0.2 * unlock
     this.grader.frontSection.rotation.y = THREE.MathUtils.lerp(
       this.grader.frontSection.rotation.y,
       target,
