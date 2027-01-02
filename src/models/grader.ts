@@ -37,25 +37,23 @@ export interface BladeActuator {
 }
 
 // ---------------------------------------------------------------- materiais
-const paint = new THREE.MeshStandardMaterial({ color: '#e39a0c', roughness: 0.46, metalness: 0.18 })
-const paintDark = new THREE.MeshStandardMaterial({ color: '#c98d0e', roughness: 0.55, metalness: 0.15 })
+const paint = new THREE.MeshStandardMaterial({ color: '#f0b400', roughness: 0.46, metalness: 0.18 })
+const paintDark = new THREE.MeshStandardMaterial({ color: '#d99a06', roughness: 0.55, metalness: 0.15 })
 const blackMetal = new THREE.MeshStandardMaterial({ color: '#26282a', roughness: 0.62, metalness: 0.45 })
 const frameSteel = new THREE.MeshStandardMaterial({ color: '#3a3d3f', roughness: 0.58, metalness: 0.55 })
 const chrome = new THREE.MeshStandardMaterial({ color: '#d7dde2', roughness: 0.16, metalness: 0.95 })
 const steel = new THREE.MeshStandardMaterial({ color: '#8a8f8c', roughness: 0.38, metalness: 0.8 })
 const bladeSteel = new THREE.MeshStandardMaterial({
-  color: '#d99a10', roughness: 0.5, metalness: 0.85, side: THREE.DoubleSide,
+  color: '#f0b400', roughness: 0.5, metalness: 0.85, side: THREE.DoubleSide,
 })
 const cuttingEdge = new THREE.MeshStandardMaterial({ color: '#b9beb9', roughness: 0.22, metalness: 0.9 })
 const rubber = new THREE.MeshStandardMaterial({ color: '#1b1d1f', roughness: 0.96 })
 const tireSide = new THREE.MeshStandardMaterial({ color: '#242628', roughness: 0.92 })
 const glass = new THREE.MeshStandardMaterial({
-  color: '#2b3438', roughness: 0.06, metalness: 0.55,
+  color: '#3d4a4f', roughness: 0.06, metalness: 0.55,
   transparent: true, opacity: 0.88, side: THREE.DoubleSide,
 })
-const cabBlack = new THREE.MeshStandardMaterial({ color: '#1d1f21', roughness: 0.42, metalness: 0.3 })
 const seatMat = new THREE.MeshStandardMaterial({ color: '#2e3134', roughness: 0.9 })
-const hoseMat = new THREE.MeshStandardMaterial({ color: '#17181a', roughness: 0.85 })
 const headlightMat = new THREE.MeshStandardMaterial({
   color: '#fff3c4', emissive: '#c79a3a', emissiveIntensity: 0.55, roughness: 0.25,
 })
@@ -136,14 +134,6 @@ function addHydraulic(
     const eye = addMesh(parent, new THREE.SphereGeometry(barrelRadius * 0.95, 10, 8), frameSteel, point)
     eye.scale.set(0.7, 1, 1)
   }
-}
-
-/** Mangueira hidráulica curva. */
-function addHose(parent: THREE.Object3D, points: THREE.Vector3[], radius = 0.032): void {
-  const curve = new THREE.CatmullRomCurve3(points)
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, radius, 7), hoseMat)
-  mesh.castShadow = true
-  parent.add(mesh)
 }
 
 // --------------------------------------------------------------------- roda
@@ -305,7 +295,7 @@ function addCab(parent: THREE.Object3D): THREE.Mesh {
 
   // assoalho e base
   addBox(cab, v(1.9, 0.16, 2.1), v(0, 1.78, -0.35), blackMetal, 0.04)
-  addBox(cab, v(1.82, 0.42, 2.02), v(0, 1.55, -0.35), cabBlack, 0.07)
+  addBox(cab, v(1.82, 0.42, 2.02), v(0, 1.55, -0.35), paint, 0.07)
 
   // colunas ROPS levemente inclinadas (frente mais aberta que atrás)
   const posts: Array<[number, number, number, number]> = [
@@ -314,11 +304,11 @@ function addCab(parent: THREE.Object3D): THREE.Mesh {
     [-0.88, -1.32, -1.2, 0], [0.88, -1.32, -1.2, 0],
   ]
   for (const [x, zBase, zTop] of posts) {
-    addBar(cab, v(x, 1.82, zBase), v(x, 3.62, zTop), 0.075, cabBlack, 10)
+    addBar(cab, v(x, 1.82, zBase), v(x, 3.62, zTop), 0.075, paint, 10)
   }
   // travessas do teto
-  addBar(cab, v(-0.88, 3.62, 0.5), v(0.88, 3.62, 0.5), 0.06, cabBlack, 8)
-  addBar(cab, v(-0.88, 3.62, -1.2), v(0.88, 3.62, -1.2), 0.06, cabBlack, 8)
+  addBar(cab, v(-0.88, 3.62, 0.5), v(0.88, 3.62, 0.5), 0.06, paint, 8)
+  addBar(cab, v(-0.88, 3.62, -1.2), v(0.88, 3.62, -1.2), 0.06, paint, 8)
 
   // vidros: para-brisa inclinado, laterais, traseiro e vigias baixas
   const windshield = addMesh(cab, new THREE.PlaneGeometry(1.66, 1.72), glass, v(0, 2.72, 0.57))
@@ -330,7 +320,7 @@ function addCab(parent: THREE.Object3D): THREE.Mesh {
     const sideGlass = addMesh(cab, new THREE.PlaneGeometry(1.78, 1.66), glass, v(side * 0.9, 2.72, -0.35))
     sideGlass.rotation.y = side * Math.PI / 2
     // moldura da porta + maçaneta
-    addBox(cab, v(0.05, 0.72, 1.7), v(side * 0.92, 2.14, -0.35), cabBlack, 0.02)
+    addBox(cab, v(0.05, 0.72, 1.7), v(side * 0.92, 2.14, -0.35), paint, 0.02)
     addBox(cab, v(0.06, 0.05, 0.28), v(side * 0.96, 2.32, -0.95), blackMetal, 0.02)
     // espelho retrovisor com braço
     addBar(cab, v(side * 0.9, 3.45, 0.55), v(side * 1.45, 3.5, 0.85), 0.022, blackMetal, 8)
@@ -342,7 +332,7 @@ function addCab(parent: THREE.Object3D): THREE.Mesh {
   addBar(cab, v(0.1, 2.75, 0.62), v(0.52, 2.45, 0.64), 0.028, rubber, 6)
 
   // teto com aba, giroflex e faróis de trabalho
-  addBox(cab, v(2.02, 0.16, 2.08), v(0, 3.72, -0.35), cabBlack, 0.08)
+  addBox(cab, v(2.02, 0.16, 2.08), v(0, 3.72, -0.35), paint, 0.08)
   addBox(cab, v(1.55, 0.09, 1.55), v(0, 3.84, -0.35), paint, 0.04)
   addMesh(cab, new THREE.CylinderGeometry(0.07, 0.09, 0.16, 12), beaconMat, v(-0.7, 3.94, -1.05))
   addMesh(cab, new THREE.CylinderGeometry(0.1, 0.1, 0.04, 12), blackMetal, v(-0.7, 3.85, -1.05))
@@ -417,7 +407,7 @@ export function createGrader(): GraderModel {
   // viga principal esguia descendo da cabine até o nariz, com tampa superior escura
   const beam = addBox(frontSection, v(0.62, 0.52, 3.6), v(0, 1.78, 2.35), paint, 0.08)
   beam.rotation.x = 0.1
-  const beamTop = addBox(frontSection, v(0.66, 0.09, 3.65), v(0, 2.06, 2.35), cabBlack, 0.03)
+  const beamTop = addBox(frontSection, v(0.66, 0.09, 3.65), v(0, 2.06, 2.35), paint, 0.03)
   beamTop.rotation.x = 0.1
   addBar(frontSection, v(0, 1.45, 0.55), v(0, 1.85, 1.6), 0.24, paint, 12)
   // nariz angular (cunha) sobre o eixo dianteiro
@@ -435,10 +425,6 @@ export function createGrader(): GraderModel {
   )
   nose.rotation.y = Math.PI / 2
   addBox(frontSection, v(0.95, 0.18, 0.5), v(0, 0.98, 4.5), blackMetal, 0.05)
-  // mastro do GPS ao lado da cabine, como na foto
-  addBar(frontSection, v(0.85, 1.1, 0.75), v(0.85, 3.35, 0.75), 0.035, paint, 8)
-  addMesh(frontSection, new THREE.CylinderGeometry(0.14, 0.14, 0.06, 14), paint, v(0.85, 3.42, 0.75))
-  addBar(frontSection, v(0.85, 2.2, 0.75), v(0.45, 1.95, 1.15), 0.025, paint, 8)
   // faróis dianteiros no nariz
   for (const side of [-1, 1]) {
     const housing = addMesh(frontSection, new THREE.CylinderGeometry(0.15, 0.17, 0.16, 14), blackMetal, v(side * 0.34, 1.62, 4.72))
@@ -457,7 +443,7 @@ export function createGrader(): GraderModel {
 
   // ---- compartimento do motor (traseira)
   addBox(root, v(2.05, 1.22, 3.0), v(0, 1.92, -3.05), paint, 0.12)
-  const hoodTop = addBox(root, v(1.9, 0.12, 2.85), v(0, 2.56, -3.08), cabBlack, 0.05)
+  const hoodTop = addBox(root, v(1.9, 0.12, 2.85), v(0, 2.56, -3.08), paint, 0.05)
   hoodTop.rotation.x = -0.045
   // grade traseira do radiador
   addBox(root, v(1.8, 0.95, 0.1), v(0, 1.95, -4.58), blackMetal, 0.04)
@@ -506,18 +492,6 @@ export function createGrader(): GraderModel {
   }
   addBox(root, v(0.8, 0.7, 0.9), v(0, 0.95, -4.22), paintDark, 0.1) // diferencial
 
-  // ---- escarificador / ripper traseiro
-  addBar(root, v(-1.05, 1.25, -5.15), v(1.05, 1.25, -5.15), 0.1, paint, 12)
-  for (const side of [-1, 1]) {
-    addHydraulic(root, v(side * 0.75, 1.9, -4.55), v(side * 0.95, 1.3, -5.15), 0.07)
-  }
-  for (let i = 0; i < 5; i += 1) {
-    const x = -0.88 + i * 0.44
-    addBar(root, v(x, 1.22, -5.18), v(x, 0.55, -5.42), 0.055, frameSteel, 8)
-    const tooth = addMesh(root, new THREE.ConeGeometry(0.07, 0.34, 8), steel, v(x, 0.42, -5.48))
-    tooth.rotation.x = Math.PI + 0.35
-  }
-
   // ---- cabine
   const steeringWheel = addCab(root)
 
@@ -535,10 +509,13 @@ export function createGrader(): GraderModel {
   bladeAssembly.position.set(0, 0.68, 1.18) // NÃO mudar: bladeController depende
   frontSection.add(bladeAssembly)
 
-  // drawbar em A ligando o quadro ao círculo
-  addBar(frontSection, v(-0.32, 1.05, 3.35), v(-0.72, 0.78, 1.25), 0.09, paint, 12)
-  addBar(frontSection, v(0.32, 1.05, 3.35), v(0.72, 0.78, 1.25), 0.09, paint, 12)
-  addBar(frontSection, v(-0.72, 0.78, 1.25), v(0.72, 0.78, 1.25), 0.08, paint, 12)
+  // barra de tração (drawbar): placa larga ligando a frente ao círculo,
+  // como na motoniveladora clássica da referência
+  const drawbar = addBox(frontSection, v(1.45, 0.09, 2.3), v(0, 0.86, 2.3), paint, 0.03)
+  drawbar.rotation.x = 0.06
+  addBar(frontSection, v(-0.68, 0.82, 3.3), v(-0.68, 0.78, 1.3), 0.06, paintDark, 10)
+  addBar(frontSection, v(0.68, 0.82, 3.3), v(0.68, 0.78, 1.3), 0.06, paintDark, 10)
+  addBar(frontSection, v(0, 1.0, 3.35), v(0, 0.9, 2.2), 0.09, paint, 12)
 
   // círculo dentado que gira a lâmina
   const circle = addMesh(bladeAssembly, new THREE.CylinderGeometry(0.82, 0.82, 0.13, 28), frameSteel, v(0, 0.12, -0.05))
@@ -613,39 +590,24 @@ export function createGrader(): GraderModel {
     }
   }
 
-  // torres de suporte dos pistões de levantamento, presas ao quadro
+  // Mecanismo simples e realista, como na referência clássica:
+  // dois cilindros VERTICAIS de levantamento pendurados no quadro (camisa
+  // no alto, haste cromada descendo até o círculo) e um cilindro lateral
+  // de deslocamento. Nada de torres nem pistões diagonais.
   for (const side of [-1, 1]) {
-    addBar(frontSection, v(side * 0.35, 1.95, 1.75), v(side * 1.08, 2.12, 1.38), 0.07, paint, 10)
-    addBar(frontSection, v(side * 1.08, 2.12, 1.38), v(side * 1.08, 1.35, 1.3), 0.06, paint, 10)
-    addBar(frontSection, v(side * 1.08, 1.35, 1.3), v(side * 0.55, 1.05, 2.2), 0.05, paintDark, 8)
-    addBar(bladeAssembly, v(side * 1.05, 0.46, -0.12), v(side * 1.38, 0.55, -0.12), 0.055, paintDark, 8)
-    addBar(bladeAssembly, v(side * 1.38, 0.55, -0.12), v(side * 1.38, 0.3, -0.12), 0.05, paintDark, 8)
-
-    // PISTÃO VERTICAL de levantamento: torre (alto) -> topo da lâmina
-    addPiston(v(side * 1.08, 2.12, 1.38), v(side * 1.38, 0.55, -0.12), 0.095)
-
-    addHose(frontSection, [
-      v(side * 0.4, 2.0, 1.9),
-      v(side * 0.85, 2.18, 1.6),
-      v(side * 1.12, 2.05, 1.42),
-      v(side * 1.14, 1.8, 1.36),
-    ], 0.028)
+    // suporte do cilindro preso ao quadro principal
+    addBar(frontSection, v(side * 0.3, 2.02, 1.3), v(side * 0.8, 2.32, 1.18), 0.065, paint, 10)
+    addBar(frontSection, v(side * 0.8, 2.32, 1.18), v(side * 0.8, 1.95, 1.18), 0.055, paint, 10)
+    // olhal no círculo onde a haste prende (acompanha a lâmina)
+    addBox(bladeAssembly, v(0.14, 0.22, 0.14), v(side * 0.68, 0.2, -0.05), paintDark, 0.03)
+    // CILINDRO VERTICAL de levantamento: quadro (alto) -> círculo
+    addPiston(v(side * 0.8, 2.3, 1.18), v(side * 0.68, 0.16, -0.05), 0.09)
   }
 
-  // MECANISMO LATERAL (side shift): pistão horizontal cruzando a barra de
-  // tração, empurrando/puxando o círculo para direita e esquerda, com
-  // trilho-guia sobre o círculo por onde o conjunto desliza.
-  addBar(frontSection, v(-0.95, 1.02, 2.1), v(-0.95, 0.82, 2.1), 0.055, paintDark, 8)
-  addPiston(v(-0.95, 1.02, 2.1), v(0.72, 0.34, -0.42), 0.075)
-  addBar(bladeAssembly, v(-0.95, 0.34, -0.42), v(0.95, 0.34, -0.42), 0.045, steel, 10)
-  for (const side of [-1, 1]) {
-    addBox(bladeAssembly, v(0.16, 0.16, 0.16), v(side * 0.72, 0.34, -0.42), frameSteel, 0.03)
-  }
-  addHose(frontSection, [
-    v(-0.5, 1.9, 2.3),
-    v(-0.85, 1.45, 2.25),
-    v(-0.98, 1.1, 2.12),
-  ], 0.026)
+  // CILINDRO LATERAL (side shift): empurra/puxa o círculo pros lados
+  addBar(frontSection, v(-0.75, 1.05, 2.05), v(-0.75, 0.86, 2.05), 0.055, paintDark, 8)
+  addBox(bladeAssembly, v(0.14, 0.18, 0.14), v(0.6, 0.28, -0.3), paintDark, 0.03)
+  addPiston(v(-0.75, 1.05, 2.05), v(0.6, 0.28, -0.3), 0.07)
 
   return { root, wheels, frontSection, bladeAssembly, bladeActuators, steeringWheel, soilPile }
 }

@@ -267,3 +267,24 @@ ATUALIZACOES VISUAIS, DIRECAO E PAINEL DE INFORMACOES - 01/01/2027
   runtime.
 - `npm run build` concluido sem erros. Permanece o aviso nao bloqueante do Vite
   para o bundle acima de 500 KB.
+
+
+MODELO CLASSICO E CONTROLES DE TOQUE - 02/01/2027
+==================================================
+
+- Modelo refeito no estilo da motoniveladora classica amarela da referencia:
+  amarelo dominante, cabine alta envidracada com molduras amarelas, quadro
+  dianteiro longo, capo traseiro amarelo com escapamento e tandem.
+- Removidos o ripper/dentes traseiros e o mastro de GPS. Sem lamina frontal.
+- Mecanismo da lamina simplificado e realista: barra de tracao (drawbar) em
+  placa, dois cilindros verticais de levantamento pendurados no quadro
+  (camisa no alto, haste cromada descendo ate o circulo), um cilindro
+  lateral de deslocamento, circulo dentado e lamina curva solida embaixo do
+  circulo com borda de corte prateada. Sem torres nem pistoes diagonais.
+- Posicoes/raios das rodas e encaixes da fisica/controles preservados.
+- Controles de toque para celular (telas pointer: coarse): direcao,
+  acelerar/re, freio, troca de marcha e botoes da lamina (subir/descer,
+  girar, deslocar), com multitouch alimentando o mesmo conjunto de teclas
+  do teclado. Desktop inalterado.
+- `npm run build` concluido sem erros; versao jogavel republicada no
+  GitHub Pages.

@@ -93,6 +93,26 @@ app.innerHTML = `
         </div>
       </aside>
       <div class="scene-caption"><span class="caption-dot"></span><span id="scene-caption">Estrada deformável</span></div>
+      <div class="touch-controls" aria-label="Controles de toque">
+        <div class="touch-cluster touch-left">
+          <button type="button" class="touch-btn" data-key="a" aria-label="Virar para a esquerda">◀</button>
+          <button type="button" class="touch-btn" data-key="d" aria-label="Virar para a direita">▶</button>
+        </div>
+        <div class="touch-blade" aria-label="Controles da lâmina">
+          <button type="button" class="touch-btn touch-btn-small" data-key="q" aria-label="Levantar lâmina">Lâmina ▲</button>
+          <button type="button" class="touch-btn touch-btn-small" data-key="e" aria-label="Baixar lâmina">Lâmina ▼</button>
+          <button type="button" class="touch-btn touch-btn-small" data-key="z" aria-label="Girar lâmina para a esquerda">Girar ◀</button>
+          <button type="button" class="touch-btn touch-btn-small" data-key="c" aria-label="Girar lâmina para a direita">Girar ▶</button>
+          <button type="button" class="touch-btn touch-btn-small" data-key="g" aria-label="Deslocar lâmina para a esquerda">Deslocar ◀</button>
+          <button type="button" class="touch-btn touch-btn-small" data-key="t" aria-label="Deslocar lâmina para a direita">Deslocar ▶</button>
+        </div>
+        <div class="touch-cluster touch-right">
+          <button type="button" class="touch-btn touch-btn-gear" id="touch-gear" aria-label="Trocar marcha">Marcha 1ª</button>
+          <button type="button" class="touch-btn" data-key="w" aria-label="Acelerar">▲</button>
+          <button type="button" class="touch-btn" data-key="s" aria-label="Ré">▼</button>
+          <button type="button" class="touch-btn touch-btn-brake" data-key=" " aria-label="Freio">FREIO</button>
+        </div>
+      </div>
     </section>
   </main>
 `
@@ -281,6 +301,41 @@ window.addEventListener('keyup', (event) => {
 })
 
 window.addEventListener('blur', () => keys.clear())
+
+
+// Controles de toque: alimentam o mesmo conjunto de teclas do teclado,
+// com multitouch (cada botão segura seu próprio pointer).
+let touchGear = 1
+const touchGearButton = document.querySelector<HTMLButtonElement>('#touch-gear')
+if (window.matchMedia('(pointer: coarse)').matches) {
+  missionPanelElement.classList.add('is-collapsed')
+  panelToggleElement.setAttribute('aria-expanded', 'false')
+}
+document.querySelectorAll<HTMLButtonElement>('.touch-btn[data-key]').forEach((button) => {
+  const key = button.dataset.key ?? ''
+  const press = (event: PointerEvent): void => {
+    event.preventDefault()
+    vehicleAudio.enable()
+    button.setPointerCapture(event.pointerId)
+    button.classList.add('is-pressed')
+    keys.add(key)
+  }
+  const release = (event: PointerEvent): void => {
+    event.preventDefault()
+    button.classList.remove('is-pressed')
+    keys.delete(key)
+  }
+  button.addEventListener('pointerdown', press)
+  button.addEventListener('pointerup', release)
+  button.addEventListener('pointercancel', release)
+  button.addEventListener('contextmenu', (event) => event.preventDefault())
+})
+touchGearButton?.addEventListener('click', () => {
+  vehicleAudio.enable()
+  touchGear = touchGear >= 3 ? 1 : touchGear + 1
+  vehicleMovement.setGear(touchGear)
+  touchGearButton.textContent = `Marcha ${touchGear}ª`
+})
 
 const canvas = renderer.domElement
 canvas.style.touchAction = 'none'

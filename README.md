@@ -49,6 +49,8 @@ quadro dianteiro e operar a lâmina — num terreno de teste plano e delimitado.
 | Roda do mouse | Zoom |
 | Duplo clique | Restaurar a câmera traseira |
 
+No celular, botões de toque na tela controlam direção, acelerar/ré, freio, marcha e a lâmina (subir/descer, girar, deslocar), com multitouch.
+
 ## Tecnologias
 
 - [Three.js](https://threejs.org/) — renderização 3D
