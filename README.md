@@ -49,7 +49,7 @@ quadro dianteiro e operar a lâmina — num terreno de teste plano e delimitado.
 | Roda do mouse | Zoom |
 | Duplo clique | Restaurar a câmera traseira |
 
-No celular, botões de toque na tela controlam direção, acelerar/ré, freio, marcha e a lâmina (subir/descer, girar, deslocar), com multitouch.
+No celular, dois joysticks virtuais controlam a patrola (esquerdo: acelerar/ré e direção) e a lâmina (direito: subir/descer e deslocar), com botões de girar a lâmina, marcha e freio, multitouch e botão de tela cheia/paisagem (⛶).
 
 ## Tecnologias
 

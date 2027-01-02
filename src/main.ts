@@ -93,24 +93,36 @@ app.innerHTML = `
         </div>
       </aside>
       <div class="scene-caption"><span class="caption-dot"></span><span id="scene-caption">Estrada deformável</span></div>
+      <button type="button" id="fullscreen-btn" aria-label="Tela cheia e paisagem" title="Tela cheia / virar a tela">⛶</button>
+      <div id="rotate-hint" aria-hidden="true">↻ Gire o celular para jogar em paisagem</div>
       <div class="touch-controls" aria-label="Controles de toque">
-        <div class="touch-cluster touch-left">
-          <button type="button" class="touch-btn" data-key="a" aria-label="Virar para a esquerda">◀</button>
-          <button type="button" class="touch-btn" data-key="d" aria-label="Virar para a direita">▶</button>
+        <div class="joystick-wrap">
+          <div class="joystick" id="joystick-move" aria-label="Joystick de movimento da patrola">
+            <span class="joystick-arrow joystick-up">▲</span>
+            <span class="joystick-arrow joystick-down">▼</span>
+            <span class="joystick-arrow joystick-left">◀</span>
+            <span class="joystick-arrow joystick-right">▶</span>
+            <div class="joystick-knob"></div>
+          </div>
+          <span class="joystick-label">Patrola</span>
         </div>
-        <div class="touch-blade" aria-label="Controles da lâmina">
-          <button type="button" class="touch-btn touch-btn-small" data-key="q" aria-label="Levantar lâmina">Lâmina ▲</button>
-          <button type="button" class="touch-btn touch-btn-small" data-key="e" aria-label="Baixar lâmina">Lâmina ▼</button>
-          <button type="button" class="touch-btn touch-btn-small" data-key="z" aria-label="Girar lâmina para a esquerda">Girar ◀</button>
-          <button type="button" class="touch-btn touch-btn-small" data-key="c" aria-label="Girar lâmina para a direita">Girar ▶</button>
-          <button type="button" class="touch-btn touch-btn-small" data-key="g" aria-label="Deslocar lâmina para a esquerda">Deslocar ◀</button>
-          <button type="button" class="touch-btn touch-btn-small" data-key="t" aria-label="Deslocar lâmina para a direita">Deslocar ▶</button>
-        </div>
-        <div class="touch-cluster touch-right">
-          <button type="button" class="touch-btn touch-btn-gear" id="touch-gear" aria-label="Trocar marcha">Marcha 1ª</button>
-          <button type="button" class="touch-btn" data-key="w" aria-label="Acelerar">▲</button>
-          <button type="button" class="touch-btn" data-key="s" aria-label="Ré">▼</button>
-          <button type="button" class="touch-btn touch-btn-brake" data-key=" " aria-label="Freio">FREIO</button>
+        <div class="touch-side">
+          <div class="touch-row">
+            <button type="button" class="touch-btn touch-btn-small" data-key="z" aria-label="Girar lâmina para a esquerda">Girar ◀</button>
+            <button type="button" class="touch-btn touch-btn-small" data-key="c" aria-label="Girar lâmina para a direita">Girar ▶</button>
+            <button type="button" class="touch-btn touch-btn-gear" id="touch-gear" aria-label="Trocar marcha">Marcha 1ª</button>
+            <button type="button" class="touch-btn touch-btn-brake" data-key=" " aria-label="Freio">FREIO</button>
+          </div>
+          <div class="joystick-wrap">
+            <div class="joystick" id="joystick-blade" aria-label="Joystick da lâmina">
+              <span class="joystick-arrow joystick-up">▲</span>
+              <span class="joystick-arrow joystick-down">▼</span>
+              <span class="joystick-arrow joystick-left">◀</span>
+              <span class="joystick-arrow joystick-right">▶</span>
+              <div class="joystick-knob"></div>
+            </div>
+            <span class="joystick-label">Lâmina</span>
+          </div>
         </div>
       </div>
     </section>
@@ -335,6 +347,96 @@ touchGearButton?.addEventListener('click', () => {
   touchGear = touchGear >= 3 ? 1 : touchGear + 1
   vehicleMovement.setGear(touchGear)
   touchGearButton.textContent = `Marcha ${touchGear}ª`
+})
+
+// Joysticks virtuais: esquerdo move a patrola, direito move a lâmina.
+// Cada um segura seu próprio pointer (multitouch independente) e alimenta
+// o mesmo conjunto de teclas do teclado, com zona morta e retorno ao centro.
+interface JoystickKeys { up: string; down: string; left: string; right: string }
+const setupJoystick = (elementId: string, mapping: JoystickKeys): void => {
+  const base = document.querySelector<HTMLElement>(elementId)
+  const knob = base?.querySelector<HTMLElement>('.joystick-knob')
+  if (!base || !knob) return
+  const managedKeys = [mapping.up, mapping.down, mapping.left, mapping.right]
+  let activePointer: number | null = null
+
+  const applyDirection = (dx: number, dy: number): void => {
+    const deadZone = 0.28
+    const active = new Set<string>()
+    if (dy < -deadZone) active.add(mapping.up)
+    if (dy > deadZone) active.add(mapping.down)
+    if (dx < -deadZone) active.add(mapping.left)
+    if (dx > deadZone) active.add(mapping.right)
+    for (const key of managedKeys) {
+      if (active.has(key)) keys.add(key)
+      else keys.delete(key)
+    }
+  }
+  const reset = (): void => {
+    activePointer = null
+    knob.style.transform = 'translate(-50%, -50%)'
+    base.classList.remove('is-active')
+    for (const key of managedKeys) keys.delete(key)
+  }
+  const moveKnob = (event: PointerEvent): void => {
+    const rect = base.getBoundingClientRect()
+    const maxRadius = rect.width / 2 - 8
+    let dx = event.clientX - (rect.left + rect.width / 2)
+    let dy = event.clientY - (rect.top + rect.height / 2)
+    const length = Math.hypot(dx, dy)
+    if (length > maxRadius) {
+      dx = (dx / length) * maxRadius
+      dy = (dy / length) * maxRadius
+    }
+    knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`
+    applyDirection(dx / maxRadius, dy / maxRadius)
+  }
+  base.addEventListener('pointerdown', (event) => {
+    event.preventDefault()
+    vehicleAudio.enable()
+    activePointer = event.pointerId
+    base.setPointerCapture(event.pointerId)
+    base.classList.add('is-active')
+    moveKnob(event)
+  })
+  base.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== activePointer) return
+    event.preventDefault()
+    moveKnob(event)
+  })
+  const release = (event: PointerEvent): void => {
+    if (event.pointerId !== activePointer) return
+    event.preventDefault()
+    reset()
+  }
+  base.addEventListener('pointerup', release)
+  base.addEventListener('pointercancel', release)
+  base.addEventListener('contextmenu', (event) => event.preventDefault())
+}
+// Esquerdo: cima acelera (w), baixo ré (s), lados direção (a/d).
+setupJoystick('#joystick-move', { up: 'w', down: 's', left: 'a', right: 'd' })
+// Direito: cima levanta a lâmina (q), baixo abaixa (e), lados deslocam (g/t).
+setupJoystick('#joystick-blade', { up: 'q', down: 'e', left: 'g', right: 't' })
+
+// Tela cheia + paisagem (dispositivos móveis). iOS Safari não suporta
+// fullscreen/orientation.lock: nesses casos só tenta o que der, sem erro.
+const fullscreenButton = document.querySelector<HTMLButtonElement>('#fullscreen-btn')
+fullscreenButton?.addEventListener('click', async () => {
+  vehicleAudio.enable()
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen()
+      return
+    }
+    const stage = document.querySelector<HTMLElement>('.game-stage') ?? document.documentElement
+    await stage.requestFullscreen()
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (orientation: string) => Promise<void>
+    }
+    await orientation.lock?.('landscape').catch(() => undefined)
+  } catch {
+    // Sem suporte a tela cheia: a dica de girar o celular continua visível.
+  }
 })
 
 const canvas = renderer.domElement

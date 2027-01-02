@@ -288,3 +288,22 @@ MODELO CLASSICO E CONTROLES DE TOQUE - 02/01/2027
   do teclado. Desktop inalterado.
 - `npm run build` concluido sem erros; versao jogavel republicada no
   GitHub Pages.
+
+
+JOYSTICKS VIRTUAIS E TELA CHEIA - 02/01/2027
+=============================================
+
+- Botoes de toque substituidos por dois joysticks virtuais no celular:
+  esquerdo controla o movimento da patrola (cima acelera, baixo re,
+  lados direcao) e direito controla a lamina (cima levanta, baixo abaixa,
+  lados deslocam), com zona morta, retorno ao centro ao soltar e
+  multitouch independente entre os dois.
+- Botoes pequenos mantidos acima do joystick direito: girar a lamina,
+  troca de marcha e FREIO.
+- Botao de tela cheia (canto superior direito em telas de toque): entra
+  em fullscreen e tenta travar a orientacao em paisagem quando o
+  navegador suporta; em retrato aparece dica para girar o celular, sem
+  bloquear o jogo.
+- Desktop inalterado (overlay so em telas pointer: coarse).
+- `npm run build` concluido sem erros; versao jogavel republicada no
+  GitHub Pages.
