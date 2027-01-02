@@ -54,7 +54,7 @@ quadro dianteiro e operar a lâmina — num terreno de teste plano e delimitado.
 - [Three.js](https://threejs.org/) — renderização 3D
 - [Rapier](https://rapier.rs/) (`@dimforge/rapier3d-compat`) — física
 - TypeScript + [Vite](https://vite.dev/) — linguagem e build
-- GitHub Actions + GitHub Pages — publicação automática a cada push
+- GitHub Pages — versão jogável publicada na web
 
 ## Desafios resolvidos
 
